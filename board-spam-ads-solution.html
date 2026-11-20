@@ -1,0 +1,206 @@
+---
+nav: blog
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>홈페이지 게시판에 광고글이 반복해서 올라오는 이유와 해결 방법 | PHP.LAB 블로그</title>
+    <meta name="description" content="게시판에 광고글·도배 글이 지워도 계속 올라오는 이유는 자동 등록 봇 때문입니다. 원인과 IP 필터링·입력 검증·자동화 방지 등 다층 대응 방법을 정리했습니다.">
+    <meta name="keywords" content="웹사이트 스팸 방지, 게시판 스팸 방지, 홈페이지 스팸 차단, 문의폼 스팸 차단, 온라인 문의 스팸 방지, 게시판 광고글 차단, 게시판 도배 글">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://gnudev.co.kr/board-spam-ads-solution.html">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PHP.LAB">
+    <meta property="og:title" content="홈페이지 게시판에 광고글이 반복해서 올라오는 이유와 해결 방법">
+    <meta property="og:description" content="게시판에 광고글·도배 글이 지워도 계속 올라오는 이유는 자동 등록 봇 때문입니다. 원인과 IP 필터링·입력 검증·자동화 방지 등 다층 대응 방법을 정리했습니다.">
+    <meta property="og:url" content="https://gnudev.co.kr/board-spam-ads-solution.html">
+    <meta property="og:locale" content="ko_KR">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="홈페이지 게시판에 광고글이 반복해서 올라오는 이유와 해결 방법">
+    <meta name="twitter:description" content="게시판에 광고글·도배 글이 지워도 계속 올라오는 이유는 자동 등록 봇 때문입니다. 원인과 IP 필터링·입력 검증·자동화 방지 등 다층 대응 방법을 정리했습니다.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #1a1a1a; }
+        .post-content h2 { font-size: 1.5rem; font-weight: 700; margin-top: 3rem; margin-bottom: 1rem; }
+        .post-content h3 { font-size: 1.125rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.75rem; }
+        .post-content p { color: #525252; line-height: 1.9; margin-bottom: 1.5rem; }
+        .post-content ul { margin: 0 0 1.5rem 0; padding-left: 0; list-style: none; }
+        .post-content li { color: #525252; line-height: 1.8; margin-bottom: 0.6rem; padding-left: 1.5rem; position: relative; }
+        .post-content li::before { content: "✓"; position: absolute; left: 0; color: #2563eb; font-weight: 700; }
+        .post-content strong { color: #1a1a1a; font-weight: 700; }
+        .post-content table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .post-content th, .post-content td { border-bottom: 1px solid #e5e7eb; padding: 0.75rem 0.5rem; text-align: left; color: #525252; }
+        .post-content th { color: #1a1a1a; font-weight: 700; }
+    </style>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://gnudev.co.kr/" },
+            { "@type": "ListItem", "position": 2, "name": "블로그", "item": "https://gnudev.co.kr/blog.html" },
+            { "@type": "ListItem", "position": 3, "name": "홈페이지 게시판에 광고글이 반복해서 올라오는 이유와 해결 방법", "item": "https://gnudev.co.kr/board-spam-ads-solution.html" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "홈페이지 게시판에 광고글이 반복해서 올라오는 이유와 해결 방법",
+        "description": "게시판에 광고글·도배 글이 지워도 계속 올라오는 이유는 자동 등록 봇 때문입니다. 원인과 IP 필터링·입력 검증·자동화 방지 등 다층 대응 방법을 정리했습니다.",
+        "datePublished": "2026-11-20",
+        "dateModified": "2026-11-20",
+        "url": "https://gnudev.co.kr/board-spam-ads-solution.html",
+        "mainEntityOfPage": "https://gnudev.co.kr/board-spam-ads-solution.html",
+        "author": { "@type": "Organization", "name": "PHP.LAB" },
+        "publisher": {
+            "@type": "Organization",
+            "name": "PHP.LAB",
+            "logo": { "@type": "ImageObject", "url": "https://gnudev.co.kr/favicon.ico" }
+        }
+    }
+    </script>
+    {% include gtag.html %}
+</head>
+<body class="antialiased">
+
+    {% include header.html %}
+
+    <a href="https://open.kakao.com/o/ssJ7X4vi" target="_blank" rel="noopener" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#FEE500] text-black px-5 py-3 rounded-full shadow-lg hover:brightness-95 transition font-semibold text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 3C6.477 3 2 6.463 2 10.7c0 2.708 1.844 5.09 4.63 6.446-.204.75-.738 2.71-.847 3.13-.135.523.191.516.402.375.166-.11 2.64-1.79 3.71-2.52.686.098 1.39.15 2.105.15 5.523 0 10-3.463 10-7.581C22 6.463 17.523 3 12 3z"/></svg>
+        카카오톡 문의
+    </a>
+
+    <section class="pt-32 pb-12 px-6 bg-gray-50">
+        <div class="max-w-2xl mx-auto">
+            <nav class="text-xs text-gray-400 mb-6" aria-label="breadcrumb">
+                <a href="index.html" class="hover:text-gray-600">홈</a>
+                <span class="mx-2">/</span>
+                <a href="blog.html" class="hover:text-gray-600">블로그</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-500">스팸 차단</span>
+            </nav>
+            <span class="inline-block bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full mb-5">스팸 차단</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-6 leading-tight">
+                홈페이지 게시판에 광고글이 반복해서 올라오는 이유와 해결 방법
+            </h1>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+                <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">P</span>
+                <span class="font-medium text-gray-700">PHP.LAB 개발팀</span>
+                <span>·</span>
+                <time datetime="2026-11-20">2026.11.20</time>
+                <span>·</span>
+                <span>6분 분량</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 px-6">
+        <article class="post-content max-w-2xl mx-auto">
+            <p>"분명 어제 지웠는데, 오늘 또 같은 광고글이 올라왔습니다." 홈페이지나 쇼핑몰 게시판을 운영하다 보면 한 번쯤 겪는 일입니다. 도박·성인·대출·불법 의약품 광고부터 의미 없는 링크만 나열한 글까지, 지워도 지워도 끝이 없어 관리 시간만 늘어납니다.</p>
+            <p>이 글에서는 게시판에 광고글이 <strong>왜 반복해서 올라오는지</strong>, 그리고 <strong>어떤 방식으로 대응해야 실제로 줄어드는지</strong> 정리했습니다.</p>
+
+            <h2>1. 광고글은 사람이 아니라 "자동 등록 봇"이 올립니다</h2>
+            <p>반복되는 광고글의 대부분은 사람이 직접 쓰는 것이 아니라, 게시판·문의폼·회원가입 양식을 찾아 자동으로 글을 등록하는 프로그램(봇)이 올립니다. 봇은 다음과 같은 특징이 있습니다.</p>
+            <ul>
+                <li>사이트의 규모나 업종과 상관없이 <strong>공개된 입력 폼을 찾아 무차별로</strong> 접근합니다.</li>
+                <li>사람이 쓸 수 없는 속도로 짧은 시간에 여러 글을 등록합니다.</li>
+                <li>글 내용 안에 외부 사이트 링크를 넣어 검색 노출이나 유입을 노립니다.</li>
+                <li>글이 삭제되어도 같은 양식이 그대로 열려 있으면 다시 시도합니다.</li>
+            </ul>
+            <p>즉 글만 지우는 것은 <strong>증상만 치우는 일</strong>이고, 봇이 들어오는 경로가 열려 있는 한 같은 일이 반복됩니다.</p>
+
+            <h2>2. 스팸이 잘 붙는 사이트의 공통점</h2>
+            <ul>
+                <li>비회원도 글쓰기·댓글이 가능한 게시판을 열어 두었습니다.</li>
+                <li>글쓰기 시 자동 등록 방지 장치(캡차 등)가 없거나 쉽게 우회됩니다.</li>
+                <li>오래전에 만든 게시판 프로그램을 업데이트 없이 그대로 운영 중입니다.</li>
+                <li>게시글 속 외부 링크나 특정 키워드에 대한 제한이 없습니다.</li>
+                <li>회원가입 절차가 단순해 가짜 계정을 쉽게 만들 수 있습니다.</li>
+            </ul>
+            <p>그누보드 같은 오픈소스 게시판이나 워드프레스는 구조가 널리 알려져 있어 봇의 주요 대상이 되기 쉽습니다. 구버전을 사용하는 경우 취약점까지 함께 노출될 수 있으니 버전 점검도 함께 하시기를 권합니다. (<a href="php-security-patch-upgrade.html" class="text-blue-600 hover:underline">PHP 보안 패치를 미루면 안 되는 이유</a>)</p>
+
+            <h2>3. 광고글을 방치하면 생기는 문제</h2>
+            <ul>
+                <li><strong>신뢰도 하락</strong> — 방문자와 고객이 관리되지 않는 사이트로 인식합니다.</li>
+                <li><strong>검색 노출 악영향</strong> — 스팸 링크가 쌓이면 사이트 평가에 좋지 않은 영향을 줄 수 있습니다.</li>
+                <li><strong>관리 시간 증가</strong> — 매일 수작업으로 삭제하는 시간이 계속 늘어납니다.</li>
+                <li><strong>서버 부담</strong> — 봇 트래픽이 많아지면 서버 자원과 DB 용량을 소모합니다.</li>
+                <li><strong>실제 문의 묻힘</strong> — 스팸 사이에서 진짜 고객 문의를 놓칠 수 있습니다.</li>
+            </ul>
+
+            <h2>4. 해결 방법: 한 가지가 아니라 겹쳐서 막아야 합니다</h2>
+            <div class="bg-blue-50 border-l-4 border-blue-600 rounded-xl p-6 mb-6">
+                <p class="!mb-0">스팸 발송자는 IP를 바꾸거나 프록시·VPN을 사용할 수 있어, <strong>IP 차단 하나만으로 모든 스팸을 막을 수 있다고 보기는 어렵습니다.</strong> 여러 방어 수단을 겹쳐 적용하는 것이 효과적입니다.</p>
+            </div>
+            <h3>① IP·국가·접속 패턴 기반 필터링</h3>
+            <p>반복적으로 스팸이 유입되는 IP 대역이나, 서비스 대상이 아닌 국가의 접속을 제한합니다. 즉각적인 효과가 있지만 우회가 가능하므로 보조 수단으로 활용합니다.</p>
+            <h3>② 반복 요청·비정상 입력 탐지</h3>
+            <p>짧은 시간에 연속 등록하거나, 사람이 입력하기 어려운 패턴으로 제출되는 요청을 탐지해 제한합니다.</p>
+            <h3>③ 입력값 검증과 제출 제한</h3>
+            <p>글 내용에 포함된 외부 링크 개수, 금지어, 제목·본문 길이 등을 검증하고, 같은 사용자가 단시간에 제출할 수 있는 횟수를 제한합니다.</p>
+            <h3>④ 자동 등록 방지 장치(CAPTCHA·허니팟 등)</h3>
+            <p>사람과 봇을 구분하는 장치를 적용합니다. 사용자 불편을 줄이려면 눈에 보이지 않는 방식(허니팟 필드, 제출 시간 검증 등)을 함께 고려할 수 있습니다.</p>
+            <h3>⑤ 글쓰기 권한과 회원가입 절차 조정</h3>
+            <p>꼭 필요하지 않다면 비회원 글쓰기를 닫거나, 회원가입 시 인증 절차를 추가하고 신규 회원의 글쓰기에 제한을 두는 방법도 있습니다.</p>
+
+            <h2>5. 차단 후 반드시 점검할 것</h2>
+            <ul>
+                <li><strong>오탐 확인</strong> — 정상 고객의 글이나 문의가 차단되고 있지 않은지 주기적으로 확인합니다.</li>
+                <li><strong>차단 내역 모니터링</strong> — 어떤 유형의 스팸이 어디서 들어오는지 확인해 정책을 조정합니다.</li>
+                <li><strong>예외 처리</strong> — 거래처, 해외 지사 등 정당한 접속이 막히지 않도록 예외를 둡니다.</li>
+                <li><strong>기존 스팸 정리</strong> — 이미 등록된 스팸 글과 링크도 함께 삭제합니다.</li>
+            </ul>
+            <p>스팸 차단은 한 번 설정하고 끝나는 것이 아니라, 스팸 수법이 바뀌는 만큼 <strong>꾸준히 점검하고 조정하는 운영 업무</strong>에 가깝습니다. 이러한 정기 관리는 <a href="website-maintenance.html" class="text-blue-600 hover:underline">웹사이트 유지보수</a> 서비스로 맡기실 수 있고, 워드프레스 기반이라면 <a href="wordpress-maintenance.html" class="text-blue-600 hover:underline">워드프레스 유지보수</a>에서 함께 관리해 드립니다.</p>
+
+            <h2>마무리</h2>
+            <p>게시판 광고글이 반복되는 이유는 관리가 소홀해서가 아니라, 열려 있는 입력 폼을 노리는 자동 등록 봇 때문입니다. 글을 지우는 데 시간을 쓰기보다, 봇이 들어오는 경로를 여러 단계로 막는 쪽이 훨씬 효율적입니다. 지금 운영 중인 게시판의 스팸이 줄지 않는다면, 현재 차단 설정과 사이트 상태부터 점검해 보세요.</p>
+
+            <div class="flex flex-wrap gap-2 mt-10 pt-6 border-t border-gray-100">
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#웹사이트스팸방지</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#게시판스팸방지</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#홈페이지스팸차단</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#문의폼스팸차단</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#온라인문의스팸방지</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="py-16 px-6 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-xl font-bold mb-8">관련 글</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="php-security-patch-upgrade.html" class="hover:underline">PHP 버전 업그레이드와 보안 패치, 왜 미루면 안 될까요?</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">지원이 종료된 PHP 버전의 위험과 안전한 업그레이드 절차를 정리했습니다.</p>
+                </article>
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="hosting-php-upgrade-notice.html" class="hover:underline">서버 호스팅사에서 “PHP 버전 업그레이드 안내” 메일이 왔을 때 대처법</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">메일 확인 포인트부터 백업, 테스트, 전환까지 단계별 대처법.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 bg-black text-white">
+        <div class="max-w-2xl mx-auto text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">게시판·문의폼 스팸, 무료로 점검해 드립니다.</h2>
+            <p class="text-gray-400 mb-8">현재 차단 설정과 스팸 유입 경로를 확인하고 적합한 대응 방법을 안내해 드립니다.</p>
+            <a href="index.html#contact" class="inline-block bg-white text-black px-8 py-4 rounded-full font-semibold hover:bg-gray-200 transition">무료 진단 신청</a>
+        </div>
+    </section>
+
+    {% include footer.html %}
+
+</body>
+</html>
