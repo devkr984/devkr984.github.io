@@ -1,0 +1,254 @@
+---
+nav: blog
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영카트·우커머스 기능 수정, 배송관리와 재고관리를 편하게 바꾸는 방법 | PHP.LAB 블로그</title>
+    <meta name="description" content="송장 엑셀 편집, 옵션별 재고 불일치, 품절 상품 주문 취소에 시간이 새고 있다면? 영카트·우커머스 쇼핑몰의 배송·재고관리 개선 방법과 수정 전 확인할 점을 정리했습니다.">
+    <meta name="keywords" content="영카트 수정, 우커머스 수정, 쇼핑몰 재고관리, 쇼핑몰 배송관리, 송장번호 일괄 등록, 영카트 재고관리, 우커머스 재고관리, 쇼핑몰 기능 개발">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://gnudev.co.kr/shop-delivery-stock-management.html">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PHP.LAB">
+    <meta property="og:title" content="영카트·우커머스 기능 수정, 배송관리와 재고관리를 편하게 바꾸는 방법">
+    <meta property="og:description" content="송장 엑셀 편집, 옵션별 재고 불일치, 품절 상품 주문 취소에 시간이 새고 있다면? 영카트·우커머스 쇼핑몰의 배송·재고관리 개선 방법과 수정 전 확인할 점을 정리했습니다.">
+    <meta property="og:url" content="https://gnudev.co.kr/shop-delivery-stock-management.html">
+    <meta property="og:locale" content="ko_KR">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="영카트·우커머스 기능 수정, 배송관리와 재고관리를 편하게 바꾸는 방법">
+    <meta name="twitter:description" content="송장 엑셀 편집, 옵션별 재고 불일치, 품절 상품 주문 취소에 시간이 새고 있다면? 영카트·우커머스 쇼핑몰의 배송·재고관리 개선 방법과 수정 전 확인할 점을 정리했습니다.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #1a1a1a; }
+        .post-content h2 { font-size: 1.5rem; font-weight: 700; margin-top: 3rem; margin-bottom: 1rem; }
+        .post-content h3 { font-size: 1.125rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.75rem; }
+        .post-content p { color: #525252; line-height: 1.9; margin-bottom: 1.5rem; }
+        .post-content ul { margin: 0 0 1.5rem 0; padding-left: 0; list-style: none; }
+        .post-content li { color: #525252; line-height: 1.8; margin-bottom: 0.6rem; padding-left: 1.5rem; position: relative; }
+        .post-content li::before { content: "✓"; position: absolute; left: 0; color: #2563eb; font-weight: 700; }
+        .post-content ol { margin: 0 0 1.5rem 0; padding-left: 1.5rem; list-style: decimal; }
+        .post-content ol li { padding-left: 0.25rem; }
+        .post-content ol li::before { content: none; }
+        .post-content strong { color: #1a1a1a; font-weight: 700; }
+        .post-content table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .post-content th, .post-content td { border-bottom: 1px solid #e5e7eb; padding: 0.75rem 0.5rem; text-align: left; color: #525252; }
+        .post-content th { color: #1a1a1a; font-weight: 700; }
+    </style>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://gnudev.co.kr/" },
+            { "@type": "ListItem", "position": 2, "name": "블로그", "item": "https://gnudev.co.kr/blog.html" },
+            { "@type": "ListItem", "position": 3, "name": "영카트·우커머스 기능 수정, 배송관리와 재고관리를 편하게 바꾸는 방법", "item": "https://gnudev.co.kr/shop-delivery-stock-management.html" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "영카트·우커머스 기능 수정, 배송관리와 재고관리를 편하게 바꾸는 방법",
+        "description": "송장 엑셀 편집, 옵션별 재고 불일치, 품절 상품 주문 취소에 시간이 새고 있다면? 영카트·우커머스 쇼핑몰의 배송·재고관리 개선 방법과 수정 전 확인할 점을 정리했습니다.",
+        "datePublished": "2026-11-26",
+        "dateModified": "2026-11-26",
+        "url": "https://gnudev.co.kr/shop-delivery-stock-management.html",
+        "mainEntityOfPage": "https://gnudev.co.kr/shop-delivery-stock-management.html",
+        "author": { "@type": "Organization", "name": "PHP.LAB" },
+        "publisher": {
+            "@type": "Organization",
+            "name": "PHP.LAB",
+            "logo": { "@type": "ImageObject", "url": "https://gnudev.co.kr/favicon.ico" }
+        }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "운영 중인 쇼핑몰도 수정할 수 있나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "가능합니다. 별도 테스트 환경에서 작업한 뒤 주문이 적은 시간에 반영하는 방식이 안전합니다." }
+            },
+            {
+                "@type": "Question",
+                "name": "비용과 기간은 어느 정도인가요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "기능 범위, 기존 커스터마이징 상태, 외부 연동 여부에 따라 크게 달라집니다. 현재 상태를 확인한 뒤 견적을 내는 것이 정확합니다." }
+            },
+            {
+                "@type": "Question",
+                "name": "기존에 수정된 소스도 작업할 수 있나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "대부분 검토할 수 있지만, 코어가 많이 변경된 경우에는 분석 시간이 추가로 필요합니다." }
+            }
+        ]
+    }
+    </script>
+    {% include gtag.html %}
+</head>
+<body class="antialiased">
+
+    {% include header.html %}
+
+    <a href="https://open.kakao.com/o/ssJ7X4vi" target="_blank" rel="noopener" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#FEE500] text-black px-5 py-3 rounded-full shadow-lg hover:brightness-95 transition font-semibold text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 3C6.477 3 2 6.463 2 10.7c0 2.708 1.844 5.09 4.63 6.446-.204.75-.738 2.71-.847 3.13-.135.523.191.516.402.375.166-.11 2.64-1.79 3.71-2.52.686.098 1.39.15 2.105.15 5.523 0 10-3.463 10-7.581C22 6.463 17.523 3 12 3z"/></svg>
+        카카오톡 문의
+    </a>
+
+    <section class="pt-32 pb-12 px-6 bg-gray-50">
+        <div class="max-w-2xl mx-auto">
+            <nav class="text-xs text-gray-400 mb-6" aria-label="breadcrumb">
+                <a href="index.html" class="hover:text-gray-600">홈</a>
+                <span class="mx-2">/</span>
+                <a href="blog.html" class="hover:text-gray-600">블로그</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-500">쇼핑몰 기능 수정</span>
+            </nav>
+            <span class="inline-block bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full mb-5">쇼핑몰 기능 수정</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-6 leading-tight">
+                영카트·우커머스 기능 수정, 배송관리와 재고관리를 편하게 바꾸는 방법
+            </h1>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+                <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">P</span>
+                <span class="font-medium text-gray-700">PHP.LAB 개발팀</span>
+                <span>·</span>
+                <time datetime="2026-11-26">2026.11.26</time>
+                <span>·</span>
+                <span>6분 분량</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 px-6">
+        <article class="post-content max-w-2xl mx-auto">
+            <p>주문이 하루 몇 건일 때는 관리자 화면 기본 기능으로도 충분합니다. 하지만 주문이 늘면 송장번호를 하나씩 붙여 넣고, 엑셀로 재고를 맞추고, 품절 상품 주문을 취소 안내하는 데 시간이 새기 시작합니다. 이 글에서는 영카트·우커머스 쇼핑몰에서 자주 필요한 배송·재고관리 기능 개선과, 수정 전에 확인할 점을 정리합니다.</p>
+
+            <h2>이런 상황이라면 기능 개선을 검토할 때입니다</h2>
+            <ul>
+                <li>택배사 송장 엑셀을 매번 손으로 편집해 다시 올린다</li>
+                <li>옵션(색상·사이즈)별 재고가 실제 창고 수량과 자주 어긋난다</li>
+                <li>품절인 상품이 결제되어 취소·환불 처리가 생긴다</li>
+                <li>"제 상품 언제 오나요?" 문의가 반복된다</li>
+                <li>스마트스토어 등 다른 판매처와 재고를 따로 관리한다</li>
+            </ul>
+
+            <h2>배송관리: 반복 작업부터 줄이기</h2>
+            <table>
+                <thead>
+                    <tr><th>기능</th><th>해결되는 문제</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>주문 목록 엑셀 다운로드 양식 맞춤</td><td>택배사 업로드용으로 다시 편집하는 작업</td></tr>
+                    <tr><td>송장번호 일괄 등록</td><td>주문 건별 수기 입력과 오입력</td></tr>
+                    <tr><td>배송 상태 자동 변경과 문자·알림톡 발송</td><td>상태 변경 누락, 배송 문의</td></tr>
+                    <tr><td>출고 목록(피킹리스트)·합포장 표시</td><td>오배송, 중복 발송</td></tr>
+                    <tr><td>부분배송·예약배송 처리</td><td>입고 시점이 다른 상품이 섞인 주문</td></tr>
+                </tbody>
+            </table>
+            <p>가장 먼저 손댈 곳은 보통 <strong>엑셀 양식과 송장 일괄 등록</strong>입니다. 개발 범위가 비교적 작고, 매일 반복되는 시간을 바로 줄일 수 있기 때문입니다. 택배사 API 연동이나 배송 추적 자동화는 계약 조건과 API 제공 여부를 먼저 확인해야 합니다.</p>
+
+            <h2>재고관리: 숫자가 맞는 구조 만들기</h2>
+            <ul>
+                <li><strong>옵션별 재고 일괄 수정</strong>: 한 화면에서 검색하고 여러 건을 한 번에 저장</li>
+                <li><strong>안전재고 알림</strong>: 기준 수량 아래로 내려가면 관리자에게 알림</li>
+                <li><strong>입출고 이력</strong>: 누가, 언제, 왜 수량을 바꿨는지 기록</li>
+                <li><strong>자동 품절·재입고 알림</strong>: 품절 상품 결제를 막고 재입고 시 고객에게 안내</li>
+                <li><strong>바코드 입출고</strong>: 스캐너로 입고·출고·반품 처리</li>
+                <li><strong>외부 판매처 연동</strong>: 판매처별 API 지원 범위 안에서 재고 동기화</li>
+            </ul>
+            <div class="bg-blue-50 border-l-4 border-blue-600 rounded-xl p-6 mb-6">
+                <p class="!mb-0">재고 오류의 상당수는 화면이 불편해서가 아니라 <strong>재고가 언제 차감되고 복구되는지 규칙이 불분명해서</strong> 생깁니다. 주문 접수, 입금 확인, 취소, 반품 중 어느 시점에 수량이 바뀌는지부터 정해야 합니다.</p>
+            </div>
+
+            <h2>영카트와 우커머스, 수정할 때 주의할 점</h2>
+            <h3>영카트</h3>
+            <p>상품 재고, 옵션 재고, 주문·배송 처리 같은 기본 관리 메뉴가 있습니다. 다만 버전과 기존 커스터마이징에 따라 동작이 다를 수 있어 현재 소스 확인이 먼저입니다.</p>
+            <ul>
+                <li>코어 파일을 직접 고치면 업데이트 때 수정 내용이 사라질 수 있으므로, 가능한 한 훅·확장 파일·스킨으로 분리합니다</li>
+                <li>오래된 PHP 환경이라면 서버 업그레이드 전에 호환성 점검이 필요합니다 (<a href="php-security-patch-upgrade.html" class="text-blue-600 hover:underline">PHP 보안 패치를 미루면 안 되는 이유</a>)</li>
+                <li>문자 발송은 발신번호 등록 등 사전 준비를 확인합니다</li>
+            </ul>
+
+            <h3>우커머스</h3>
+            <p>상품별 재고 수량, 재고 부족·품절 알림, 이월주문(백오더) 설정은 기본 제공됩니다. 다중 창고, 공급사·발주 관리, 바코드 스캔은 플러그인이나 추가 개발이 필요한 영역입니다.</p>
+            <ul>
+                <li>플러그인·테마 원본은 직접 수정하지 말고 자식 테마나 별도 플러그인에서 훅으로 처리합니다</li>
+                <li>주문을 전용 테이블에 저장하는 <a href="https://seahawkmedia.com/ecommerce/woocommerce-hpos/" target="_blank" rel="noopener" class="text-blue-600 hover:underline">HPOS</a>를 쓴다면, 예전 방식(게시물 테이블)으로 주문을 읽는 커스텀 코드와 플러그인의 호환성을 확인해야 합니다</li>
+                <li>국내 택배사·알림톡 연동은 사용하는 플러그인이 지원하는지 먼저 확인합니다</li>
+            </ul>
+            <p>워드프레스 기반 쇼핑몰이라면 <a href="wordpress-maintenance.html" class="text-blue-600 hover:underline">워드프레스 유지보수</a>와 함께 관리하는 것이 안정적입니다.</p>
+
+            <h2>플러그인으로 할까, 맞춤 개발로 할까</h2>
+            <p><strong>표준적인 기능은 검증된 플러그인이나 모듈을 먼저 검토하고, 우리 쇼핑몰만의 업무 규칙만 맞춤 개발하는 방식을 권합니다.</strong> 전부 새로 만들면 비용과 유지보수 부담이 커지고, 플러그인만 겹겹이 설치하면 충돌과 속도 저하가 생기기 쉽습니다.</p>
+
+            <h2>의뢰 전에 준비하면 좋은 것</h2>
+            <ol>
+                <li>현재 쇼핑몰 종류와 버전, PHP 버전, 호스팅 환경</li>
+                <li>지금 하는 작업 순서 (주문 확인부터 출고까지)</li>
+                <li>사용 중인 택배 접수 엑셀 양식 샘플 (개인정보는 삭제)</li>
+                <li>하루 평균 주문 수와 상품·옵션 수</li>
+                <li>꼭 필요한 기능과 있으면 좋은 기능의 구분</li>
+            </ol>
+            <p>작업 전에는 반드시 <strong>파일과 DB를 백업</strong>하고, 테스트 환경에서 주문·결제·취소 흐름을 확인한 뒤 운영 사이트에 반영해야 합니다.</p>
+
+            <h2>자주 묻는 질문</h2>
+            <h3>운영 중인 쇼핑몰도 수정할 수 있나요?</h3>
+            <p>가능합니다. 별도 테스트 환경에서 작업한 뒤 주문이 적은 시간에 반영하는 방식이 안전합니다.</p>
+            <h3>비용과 기간은 어느 정도인가요?</h3>
+            <p>기능 범위, 기존 커스터마이징 상태, 외부 연동 여부에 따라 크게 달라집니다. 현재 상태를 확인한 뒤 견적을 내는 것이 정확합니다.</p>
+            <h3>기존에 수정된 소스도 작업할 수 있나요?</h3>
+            <p>대부분 검토할 수 있지만, 코어가 많이 변경된 경우에는 분석 시간이 추가로 필요합니다.</p>
+
+            <h2>쇼핑몰 기능 수정 상담</h2>
+            <p>반복되는 배송·재고 업무가 있다면, 지금의 작업 순서를 알려주세요. 어디부터 자동화하면 좋을지 검토해 드립니다. 일상적인 수정과 점검은 <a href="website-maintenance.html" class="text-blue-600 hover:underline">웹사이트 유지보수</a> 서비스로도 맡기실 수 있습니다.</p>
+
+            <div class="flex flex-wrap gap-2 mt-10 pt-6 border-t border-gray-100">
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#영카트수정</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#우커머스수정</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#쇼핑몰재고관리</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#쇼핑몰배송관리</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#송장일괄등록</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="py-16 px-6 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-xl font-bold mb-8">관련 글</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="php-security-patch-upgrade.html" class="hover:underline">PHP 버전 업그레이드와 보안 패치, 왜 미루면 안 될까요?</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">지원이 종료된 PHP 버전의 위험과 안전한 업그레이드 절차를 정리했습니다.</p>
+                </article>
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">스팸 차단</span>
+                    <h3 class="font-bold mb-2"><a href="board-spam-ads-solution.html" class="hover:underline">홈페이지 게시판에 광고글이 반복해서 올라오는 이유와 해결 방법</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">자동 등록 봇의 원인과 다층 대응 방법을 정리했습니다.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 bg-black text-white">
+        <div class="max-w-2xl mx-auto text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">쇼핑몰 배송·재고 업무, 무료로 진단해 드립니다.</h2>
+            <p class="text-gray-400 mb-8">현재 작업 순서를 확인하고 어디부터 자동화하면 좋을지 안내해 드립니다.</p>
+            <a href="index.html#contact" class="inline-block bg-white text-black px-8 py-4 rounded-full font-semibold hover:bg-gray-200 transition">무료 진단 신청</a>
+        </div>
+    </section>
+
+    {% include footer.html %}
+
+</body>
+</html>
