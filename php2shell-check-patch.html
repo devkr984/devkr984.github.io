@@ -1,0 +1,268 @@
+---
+nav: blog
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 서버는 PHP2Shell에 안전한가: 버전 확인부터 패치·재시작까지 | PHP.LAB 블로그</title>
+    <meta name="description" content="PHP2Shell(CVE-2026-109618·109619) 취약점 점검 방법. 웹에서 실행 중인 PHP 버전 확인, 배포판 백포트 확인, 패치와 재시작, 임시 조치, 침해 흔적 점검까지 정리했습니다.">
+    <meta name="keywords" content="PHP2Shell, CVE-2026-109618, CVE-2026-109619, PHP 취약점, PHP 보안 패치, PHP 버전 확인, PHP 업데이트, PHP-FPM 재시작">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://gnudev.co.kr/php2shell-check-patch.html">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PHP.LAB">
+    <meta property="og:title" content="내 서버는 PHP2Shell에 안전한가: 버전 확인부터 패치·재시작까지">
+    <meta property="og:description" content="PHP2Shell 취약점 점검 방법. 버전 확인, 패치와 재시작, 임시 조치, 침해 흔적 점검까지 정리했습니다.">
+    <meta property="og:url" content="https://gnudev.co.kr/php2shell-check-patch.html">
+    <meta property="og:locale" content="ko_KR">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="내 서버는 PHP2Shell에 안전한가: 버전 확인부터 패치·재시작까지">
+    <meta name="twitter:description" content="PHP2Shell 취약점 점검 방법. 버전 확인, 패치와 재시작, 임시 조치, 침해 흔적 점검까지 정리했습니다.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #1a1a1a; }
+        .post-content h2 { font-size: 1.5rem; font-weight: 700; margin-top: 3rem; margin-bottom: 1rem; }
+        .post-content h3 { font-size: 1.125rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.75rem; }
+        .post-content p { color: #525252; line-height: 1.9; margin-bottom: 1.5rem; }
+        .post-content ul { margin: 0 0 1.5rem 0; padding-left: 0; list-style: none; }
+        .post-content li { color: #525252; line-height: 1.8; margin-bottom: 0.6rem; padding-left: 1.5rem; position: relative; }
+        .post-content li::before { content: "✓"; position: absolute; left: 0; color: #2563eb; font-weight: 700; }
+        .post-content strong { color: #1a1a1a; font-weight: 700; }
+        .post-content table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .post-content th, .post-content td { border-bottom: 1px solid #e5e7eb; padding: 0.75rem 0.5rem; text-align: left; color: #525252; }
+        .post-content th { color: #1a1a1a; font-weight: 700; }
+        .post-content pre { background: #111827; color: #e5e7eb; border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; overflow-x: auto; font-size: 0.8125rem; line-height: 1.7; }
+        .post-content p code, .post-content li code, .post-content td code { background: #f3f4f6; border-radius: 0.25rem; padding: 0.1rem 0.3rem; font-size: 0.85em; overflow-wrap: anywhere; }
+    </style>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://gnudev.co.kr/" },
+            { "@type": "ListItem", "position": 2, "name": "블로그", "item": "https://gnudev.co.kr/blog.html" },
+            { "@type": "ListItem", "position": 3, "name": "내 서버는 PHP2Shell에 안전한가: 버전 확인부터 패치·재시작까지", "item": "https://gnudev.co.kr/php2shell-check-patch.html" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "내 서버는 PHP2Shell에 안전한가: 버전 확인부터 패치·재시작까지",
+        "description": "PHP2Shell(CVE-2026-109618·109619) 취약점 점검 방법. 버전 확인, 패치와 재시작, 임시 조치, 침해 흔적 점검까지 정리했습니다.",
+        "datePublished": "2026-12-03",
+        "dateModified": "2026-12-03",
+        "url": "https://gnudev.co.kr/php2shell-check-patch.html",
+        "mainEntityOfPage": "https://gnudev.co.kr/php2shell-check-patch.html",
+        "author": { "@type": "Organization", "name": "PHP.LAB" },
+        "publisher": {
+            "@type": "Organization",
+            "name": "PHP.LAB",
+            "logo": { "@type": "ImageObject", "url": "https://gnudev.co.kr/favicon.ico" }
+        }
+    }
+    </script>
+    {% include gtag.html %}
+</head>
+<body class="antialiased">
+
+    {% include header.html %}
+
+    <a href="https://open.kakao.com/o/ssJ7X4vi" target="_blank" rel="noopener" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#FEE500] text-black px-5 py-3 rounded-full shadow-lg hover:brightness-95 transition font-semibold text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 3C6.477 3 2 6.463 2 10.7c0 2.708 1.844 5.09 4.63 6.446-.204.75-.738 2.71-.847 3.13-.135.523.191.516.402.375.166-.11 2.64-1.79 3.71-2.52.686.098 1.39.15 2.105.15 5.523 0 10-3.463 10-7.581C22 6.463 17.523 3 12 3z"/></svg>
+        카카오톡 문의
+    </a>
+
+    <section class="pt-32 pb-12 px-6 bg-gray-50">
+        <div class="max-w-2xl mx-auto">
+            <nav class="text-xs text-gray-400 mb-6" aria-label="breadcrumb">
+                <a href="index.html" class="hover:text-gray-600">홈</a>
+                <span class="mx-2">/</span>
+                <a href="blog.html" class="hover:text-gray-600">블로그</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-500">PHP 보안</span>
+            </nav>
+            <span class="inline-block bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full mb-5">PHP 보안</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-6 leading-tight">
+                내 서버는 PHP2Shell에 안전한가: 버전 확인부터 패치·재시작까지
+            </h1>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+                <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">P</span>
+                <span class="font-medium text-gray-700">PHP.LAB 개발팀</span>
+                <span>·</span>
+                <time datetime="2026-12-03">2026.12.03</time>
+                <span>·</span>
+                <span>7분 분량</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 px-6">
+        <article class="post-content max-w-2xl mx-auto">
+            <p>2026년 10월 21일, PHP에서 <strong>인증 없이 원격 코드 실행이 가능한</strong> 치명적 취약점 두 건(통칭 PHP2Shell)이 공개됐습니다. 이미 실제 공격에 악용된 것으로 보고되어, "우리 사이트는 작으니 괜찮다"고 넘길 문제가 아닙니다. 이 글은 2026년 12월 3일 기준으로, 서버 운영자가 직접 확인하고 조치할 순서를 정리한 것입니다.</p>
+
+            <h2>1. PHP2Shell은 무엇인가</h2>
+            <table>
+                <thead><tr><th>CVE</th><th>내용</th></tr></thead>
+                <tbody>
+                    <tr><td>CVE-2026-109618</td><td>메모리 부족 처리 중 내부 데이터가 손상되어 원격 코드 실행</td></tr>
+                    <tr><td>CVE-2026-109619</td><td>이전 요청의 내부 상태가 다음 요청에 남아 원격 코드 실행</td></tr>
+                </tbody>
+            </table>
+            <p>PHP-FPM, Apache mod_php, php-cgi, FrankenPHP, LiteSpeed 등 <strong>웹 요청을 처리하는 PHP라면 점검 대상</strong>입니다. 애플리케이션의 로그인 절차로는 막을 수 없습니다.</p>
+
+            <h2>2. 안전한 버전</h2>
+            <p>PHP2Shell 두 건은 10월 21일 릴리스에서 수정됐지만, 11월 19일에 추가 보안 릴리스가 나왔습니다. <strong>지금 업데이트한다면 아래의 최신 버전을 목표로 하세요.</strong></p>
+            <table>
+                <thead><tr><th>브랜치</th><th>PHP2Shell 수정</th><th>최신 보안 릴리스</th><th>보안 지원 종료</th></tr></thead>
+                <tbody>
+                    <tr><td>8.5</td><td>8.5.12</td><td><strong>8.5.13</strong></td><td>2029.12.31</td></tr>
+                    <tr><td>8.4</td><td>8.4.27</td><td><strong>8.4.28</strong></td><td>2028.12.31</td></tr>
+                    <tr><td>8.3</td><td>8.3.36</td><td><strong>8.3.37</strong></td><td>2027.12.31</td></tr>
+                    <tr><td>8.2</td><td>8.2.35</td><td><strong>8.2.36</strong></td><td>2026.12.31</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>8.2 사용자</strong>: 2026년 12월 31일에 보안 지원이 끝나므로 상위 버전 이전을 함께 계획하세요.</li>
+                <li><strong>7.4·8.0·8.1</strong>: PHP가 소스 백포트만 제공했고 공식 새 릴리스는 없습니다. 배포판이나 저장소의 패치 제공 여부를 확인해야 합니다.</li>
+                <li><strong>7.3 이하·5.x</strong>: PHP의 무료 수정이 없습니다. 오래된 버전도 영향을 받는 것으로 보고되므로 업그레이드하거나 외부 접근을 격리해야 합니다.</li>
+            </ul>
+
+            <h2>3. 버전 확인: CLI와 웹은 다를 수 있습니다</h2>
+            <p>터미널의 <code>php -v</code>는 CLI 버전일 뿐입니다. 웹 서버가 다른 PHP를 쓰고 있을 수 있으니 모두 확인하세요.</p>
+<pre><code># CLI
+php -v
+
+# PHP-FPM (Ubuntu·Debian: 설치된 버전 번호로 변경)
+php-fpm8.3 -v
+
+# PHP-FPM (RHEL·Rocky·Alma)
+php-fpm -v
+
+# 실행 중인 PHP 프로세스와 서비스
+ps aux | grep -E '[p]hp|[a]pache2|[h]ttpd|[l]sphp'
+systemctl list-units --type=service | grep -iE 'php|apache|httpd'</code></pre>
+            <p>mod_php나 여러 버전을 함께 쓰는 환경은 <code>phpinfo()</code>로 웹의 실제 버전을 확인할 수 있습니다. 확인용 파일은 <strong>끝나면 바로 삭제</strong>하세요. 서버에 설치된 다른 PHP 버전과 Docker 컨테이너도 빠뜨리지 마세요.</p>
+
+            <h3>버전 번호가 낮아도 패치됐을 수 있습니다</h3>
+            <p>Ubuntu처럼 일부 배포판은 버전 번호를 유지한 채 수정만 가져옵니다(백포트). 이때는 <code>php -v</code>만으로 판단할 수 없으므로 패키지 변경 이력을 확인합니다. 패키지 이름은 환경에 맞게 바꾸세요.</p>
+<pre><code># Ubuntu·Debian
+zgrep -E 'CVE-2026-10961[89]' /usr/share/doc/php8.3-fpm/changelog.Debian.gz
+
+# RHEL·Rocky·Alma
+rpm -q --changelog php-fpm | grep -E 'CVE-2026-10961[89]'</code></pre>
+            <p>결과가 비어 있다고 무조건 취약한 것은 아닙니다. 공식 버전 번호를 그대로 올리는 저장소는 버전으로 판단합니다. 최종 판단은 사용 중인 배포판의 보안 공지를 기준으로 하세요.</p>
+
+            <h2>4. 패치하고 반드시 재시작하기</h2>
+            <p>작업 전에 파일·DB·설정을 백업하세요. 아래는 배포판 저장소를 쓰는 경우의 예시입니다.</p>
+<pre><code># Ubuntu·Debian
+sudo apt update
+apt list --upgradable 2>/dev/null | grep php
+sudo apt install --only-upgrade 'php8.3*'
+sudo systemctl restart php8.3-fpm     # FPM
+sudo systemctl restart apache2        # mod_php
+
+# RHEL·Rocky·Alma
+sudo dnf upgrade 'php*'
+sudo systemctl restart php-fpm        # FPM
+sudo systemctl restart httpd          # mod_php</code></pre>
+            <ul>
+                <li><strong>업데이트만 하고 재시작하지 않으면</strong> 메모리에 올라간 예전 PHP가 계속 요청을 처리합니다.</li>
+                <li>mod_php는 graceful reload가 아니라 <strong>완전 재시작</strong>을 하세요.</li>
+                <li>Docker는 재시작으로는 갱신되지 않습니다. <code>docker build --pull</code>로 이미지를 다시 만들고 컨테이너를 재생성하세요.</li>
+                <li>cPanel·DirectAdmin 같은 관리 패널이나 공유 호스팅은 해당 제공사의 방식과 공지를 확인하세요.</li>
+            </ul>
+
+            <h2>5. 당장 패치할 수 없다면: 임시 조치</h2>
+            <p>임시 조치는 <strong>위험을 줄일 뿐 패치를 대신하지 못합니다.</strong></p>
+            <ul>
+                <li><code>php.ini</code>에 <code>session.upload_progress.enabled=0</code>을 설정하고 PHP를 재시작합니다. 업로드 진행률 표시를 쓰는 사이트는 해당 기능이 멈춥니다. <code>ini_set()</code>이나 <code>.user.ini</code>로는 적용하지 마세요.</li>
+                <li>PHP 8.5는 <code>fatal_error_backtraces=0</code>도 함께 설정합니다.</li>
+                <li>파일 업로드를 받지 않는 사이트라면 웹서버·WAF에서 <code>multipart/form-data</code> 요청을 차단합니다.</li>
+                <li>외부에 공개할 필요가 없는 관리 도구는 접속 IP를 제한합니다.</li>
+            </ul>
+            <p><code>memory_limit=-1</code>을 쓰는 완화책도 안내되어 있지만, 요청 크기와 서버 메모리 제한 없이 적용하면 장애로 이어질 수 있어 공식 안내의 조건을 확인한 뒤 적용하세요.</p>
+
+            <h2>6. 이미 침해됐는지 확인하기</h2>
+            <p>패치는 앞으로의 공격을 막을 뿐, 이미 심어진 파일을 지우지 않습니다. 최소한 10월 중순 이후의 로그와 파일 변경을 살펴보세요.</p>
+            <ul>
+                <li>웹 서버나 PHP 프로세스가 <code>sh</code>, <code>bash</code>를 실행한 흔적 (가장 강한 의심 신호)</li>
+                <li>PHP 로그의 <code>Allowed memory size ... exhausted ... Unknown on line 0</code></li>
+                <li>짧은 시간에 몰린 <code>Segmentation fault</code></li>
+                <li>비정상적으로 길거나 깨진 <code>PHPSESSID</code> 값, 필드가 지나치게 많은 multipart 요청</li>
+                <li>업로드 폴더의 낯선 PHP 파일, 새 관리자 계정, 모르는 cron 작업</li>
+            </ul>
+<pre><code># 최근 변경된 PHP 파일 (경로는 사이트에 맞게 변경)
+find /var/www -type f -name '*.php' -newermt '2026-10-15' -ls
+
+# 예약 작업 확인
+sudo crontab -u www-data -l</code></pre>
+            <p>정상 요청에서도 비슷한 로그가 나올 수 있고, 반대로 흔적이 없다고 안전이 보장되지는 않습니다. 파일 수정 시각은 조작될 수 있으니 원본 소스와도 비교하세요. 침해가 의심되면 로그를 보존하고, 계정·DB 비밀번호와 API 키를 교체하며, 필요하면 KISA(국번 없이 118)에 신고하세요.</p>
+
+            <h2>최종 체크리스트</h2>
+            <ul>
+                <li>서버·컨테이너의 모든 PHP 버전을 확인했다</li>
+                <li>최신 보안 버전 또는 배포판 패치를 적용했다</li>
+                <li>PHP-FPM·Apache 등 모든 PHP 프로세스를 재시작했다</li>
+                <li>웹에서 실제 실행 중인 버전을 다시 확인했다</li>
+                <li>로그인·업로드·결제 등 주요 기능을 테스트했다</li>
+                <li>임시 조치를 유지할지 되돌릴지 검토했다</li>
+                <li>침해 흔적을 점검했다</li>
+            </ul>
+
+            <h2>참고 자료</h2>
+            <ul>
+                <li><a href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener" class="text-blue-600 hover:underline">PHP 공식 2026년 공지</a></li>
+                <li><a href="https://www.php.net/supported-versions.php" target="_blank" rel="noopener" class="text-blue-600 hover:underline">PHP 지원 버전 안내</a></li>
+                <li><a href="https://github.com/NCSC-NL/php2shell" target="_blank" rel="noopener" class="text-blue-600 hover:underline">NCSC-NL PHP2Shell 대응 정보</a></li>
+                <li><a href="https://securitylabs.datadoghq.com/articles/php2shell-critical-vulnerabilities-in-php/" target="_blank" rel="noopener" class="text-blue-600 hover:underline">Datadog Security Labs 분석</a></li>
+                <li><a href="https://computingforgeeks.com/php2shell-cve-2026-109618-check-patch/" target="_blank" rel="noopener" class="text-blue-600 hover:underline">ComputingForGeeks 점검·패치 안내</a></li>
+            </ul>
+
+            <div class="flex flex-wrap gap-2 mt-10 pt-6 border-t border-gray-100">
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#PHP2Shell</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#PHP취약점</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#PHP보안패치</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#서버보안점검</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="py-16 px-6 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-xl font-bold mb-8">관련 글</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="php-security-patch-upgrade.html" class="hover:underline">PHP 버전 업그레이드와 보안 패치, 왜 미루면 안 될까요?</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">지원이 종료된 PHP 버전의 위험과 안전한 업그레이드 절차를 정리했습니다.</p>
+                </article>
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="hosting-php-upgrade-notice.html" class="hover:underline">서버 호스팅사에서 “PHP 버전 업그레이드 안내” 메일이 왔을 때 대처법</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">메일 확인 포인트부터 백업, 테스트, 전환까지 단계별 대처법.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 bg-black text-white">
+        <div class="max-w-2xl mx-auto text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">PHP 버전과 패치 상태, 무료로 진단해 드립니다.</h2>
+            <p class="text-gray-400 mb-8">현재 서버 환경을 확인하고 패치와 업그레이드 방법을 안내해 드립니다.</p>
+            <a href="index.html#contact" class="inline-block bg-white text-black px-8 py-4 rounded-full font-semibold hover:bg-gray-200 transition">무료 진단 신청</a>
+        </div>
+    </section>
+
+    {% include footer.html %}
+
+</body>
+</html>
