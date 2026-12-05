@@ -71,3 +71,4 @@ public/uploads/*
 *.backup
 *.old
 guide.md
+.claude/
