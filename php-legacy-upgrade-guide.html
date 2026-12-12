@@ -1,0 +1,299 @@
+---
+nav: blog
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오래된 PHP 홈페이지, 최신 버전으로 안전하게 업그레이드하는 방법 | PHP.LAB 블로그</title>
+    <meta name="description" content="PHP 5·7 시절에 만든 홈페이지를 최신 PHP로 올릴 때 무엇이 깨지는지, 어떤 버전을 목표로 할지, 테스트 서버 점검부터 전환·되돌리기까지 순서대로 정리했습니다.">
+    <meta name="keywords" content="PHP 업그레이드, 오래된 PHP 홈페이지, PHP 버전 업그레이드, PHP 7 업그레이드, PHP 8 호환성, mysql 함수 오류, 레거시 PHP">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://gnudev.co.kr/php-legacy-upgrade-guide.html">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PHP.LAB">
+    <meta property="og:title" content="오래된 PHP 홈페이지, 최신 버전으로 안전하게 업그레이드하는 방법">
+    <meta property="og:description" content="오래된 PHP 홈페이지를 최신 버전으로 올릴 때 깨지는 부분과 안전한 진행 순서를 정리했습니다.">
+    <meta property="og:url" content="https://gnudev.co.kr/php-legacy-upgrade-guide.html">
+    <meta property="og:locale" content="ko_KR">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="오래된 PHP 홈페이지, 최신 버전으로 안전하게 업그레이드하는 방법">
+    <meta name="twitter:description" content="오래된 PHP 홈페이지를 최신 버전으로 올릴 때 깨지는 부분과 안전한 진행 순서를 정리했습니다.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #1a1a1a; }
+        .post-content h2 { font-size: 1.5rem; font-weight: 700; margin-top: 3rem; margin-bottom: 1rem; }
+        .post-content h3 { font-size: 1.125rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.75rem; }
+        .post-content p { color: #525252; line-height: 1.9; margin-bottom: 1.5rem; }
+        .post-content ul { margin: 0 0 1.5rem 0; padding-left: 0; list-style: none; }
+        .post-content li { color: #525252; line-height: 1.8; margin-bottom: 0.6rem; padding-left: 1.5rem; position: relative; }
+        .post-content li::before { content: "✓"; position: absolute; left: 0; color: #2563eb; font-weight: 700; }
+        .post-content strong { color: #1a1a1a; font-weight: 700; }
+        .post-content table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .post-content th, .post-content td { border-bottom: 1px solid #e5e7eb; padding: 0.75rem 0.5rem; text-align: left; color: #525252; vertical-align: top; }
+        .post-content th { color: #1a1a1a; font-weight: 700; }
+        .post-content pre { background: #111827; color: #e5e7eb; border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; overflow-x: auto; font-size: 0.8125rem; line-height: 1.7; }
+        .post-content p code, .post-content li code, .post-content td code { background: #f3f4f6; border-radius: 0.25rem; padding: 0.1rem 0.3rem; font-size: 0.85em; overflow-wrap: anywhere; }
+    </style>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://gnudev.co.kr/" },
+            { "@type": "ListItem", "position": 2, "name": "블로그", "item": "https://gnudev.co.kr/blog.html" },
+            { "@type": "ListItem", "position": 3, "name": "오래된 PHP 홈페이지, 최신 버전으로 안전하게 업그레이드하는 방법", "item": "https://gnudev.co.kr/php-legacy-upgrade-guide.html" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "오래된 PHP 홈페이지, 최신 버전으로 안전하게 업그레이드하는 방법",
+        "description": "오래된 PHP 홈페이지를 최신 버전으로 올릴 때 깨지는 부분과 안전한 진행 순서를 정리했습니다.",
+        "datePublished": "2026-12-12",
+        "dateModified": "2026-12-12",
+        "url": "https://gnudev.co.kr/php-legacy-upgrade-guide.html",
+        "mainEntityOfPage": "https://gnudev.co.kr/php-legacy-upgrade-guide.html",
+        "author": { "@type": "Organization", "name": "PHP.LAB" },
+        "publisher": {
+            "@type": "Organization",
+            "name": "PHP.LAB",
+            "logo": { "@type": "ImageObject", "url": "https://gnudev.co.kr/favicon.ico" }
+        }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "PHP 5 사이트를 곧바로 최신 버전으로 올려도 되나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "가능은 하지만 오류가 한꺼번에 나와 원인을 가리기 어렵습니다. 테스트 서버에서 PHP 7.4로 먼저 제거된 함수를 정리한 뒤 8.x로 올리면 문제를 나누어 해결할 수 있습니다." }
+            },
+            {
+                "@type": "Question",
+                "name": "업그레이드하면 사이트가 멈추나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "테스트 서버에서 충분히 검증한 뒤 이용자가 적은 시간에 전환하고 이전 버전으로 되돌릴 수 있게 준비하면, 중단 시간을 최소화할 수 있습니다." }
+            },
+            {
+                "@type": "Question",
+                "name": "소스가 암호화되어 있거나 만든 업체가 없어도 가능한가요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "소스가 암호화(인코딩)되어 있으면 해당 도구가 새 PHP 버전을 지원하는지 먼저 확인해야 합니다. 일반 소스라면 만든 업체가 없어도 분석 후 수정할 수 있는 경우가 많습니다." }
+            }
+        ]
+    }
+    </script>
+    {% include gtag.html %}
+</head>
+<body class="antialiased">
+
+    {% include header.html %}
+
+    <a href="https://open.kakao.com/o/ssJ7X4vi" target="_blank" rel="noopener" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#FEE500] text-black px-5 py-3 rounded-full shadow-lg hover:brightness-95 transition font-semibold text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 3C6.477 3 2 6.463 2 10.7c0 2.708 1.844 5.09 4.63 6.446-.204.75-.738 2.71-.847 3.13-.135.523.191.516.402.375.166-.11 2.64-1.79 3.71-2.52.686.098 1.39.15 2.105.15 5.523 0 10-3.463 10-7.581C22 6.463 17.523 3 12 3z"/></svg>
+        카카오톡 문의
+    </a>
+
+    <section class="pt-32 pb-12 px-6 bg-gray-50">
+        <div class="max-w-2xl mx-auto">
+            <nav class="text-xs text-gray-400 mb-6" aria-label="breadcrumb">
+                <a href="index.html" class="hover:text-gray-600">홈</a>
+                <span class="mx-2">/</span>
+                <a href="blog.html" class="hover:text-gray-600">블로그</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-500">PHP 업그레이드</span>
+            </nav>
+            <span class="inline-block bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full mb-5">PHP 업그레이드</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-6 leading-tight">
+                오래된 PHP 홈페이지, 최신 버전으로 안전하게 업그레이드하는 방법
+            </h1>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+                <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">P</span>
+                <span class="font-medium text-gray-700">PHP.LAB 개발팀</span>
+                <span>·</span>
+                <time datetime="2026-12-12">2026.12.12</time>
+                <span>·</span>
+                <span>8분 분량</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 px-6">
+        <article class="post-content max-w-2xl mx-auto">
+            <p>"만든 지 10년이 넘었는데 아직 잘 돌아가요." 오래된 PHP 홈페이지에서 가장 흔히 듣는 말입니다. 하지만 호스팅사가 구버전 지원을 끊거나 보안 문제가 터지는 순간, 잘 돌아가던 사이트가 하루아침에 하얀 화면으로 바뀔 수 있습니다. 이 글에서는 <strong>무엇이 깨지는지, 어떤 버전을 목표로 할지, 어떤 순서로 진행해야 안전한지</strong>를 정리했습니다.</p>
+
+            <h2>1. 왜 지금 올려야 하나</h2>
+            <ul>
+                <li><strong>보안 수정이 끝난 버전은 새 취약점이 나와도 고쳐지지 않습니다.</strong> 2026년 10월 공개된 PHP2Shell은 지원 중인 8.x에 정식 패치가 나왔지만, 7.4 이하 구버전은 패치 없이 노출될 수 있습니다. (<a href="php2shell-check-patch.html" class="text-blue-600 hover:underline">PHP2Shell 점검 방법</a>)</li>
+                <li><strong>호스팅사가 구버전을 종료합니다.</strong> 종료 공지를 받고 나서 시작하면 시간이 부족합니다. (<a href="hosting-php-upgrade-notice.html" class="text-blue-600 hover:underline">호스팅사 안내 메일 대처법</a>)</li>
+                <li><strong>미룰수록 수정할 양이 늘어납니다.</strong> 건너뛰는 버전이 많을수록 한 번에 고칠 문제가 쌓입니다.</li>
+            </ul>
+            <p>업그레이드가 필요한 이유 자체는 <a href="php-security-patch-upgrade.html" class="text-blue-600 hover:underline">PHP 보안 패치를 미루면 안 되는 이유</a>에서 자세히 다뤘으니, 이 글은 실제 작업 방법에 집중합니다.</p>
+
+            <h2>2. 목표 버전은 어떻게 정할까</h2>
+            <p>2026년 12월 기준으로 PHP 공식 사이트에 안내된 보안 지원 기간은 다음과 같습니다.</p>
+            <table>
+                <thead><tr><th>버전</th><th>보안 지원 종료</th></tr></thead>
+                <tbody>
+                    <tr><td>8.5</td><td>2029년 12월 31일</td></tr>
+                    <tr><td>8.4</td><td>2028년 12월 31일</td></tr>
+                    <tr><td>8.3</td><td>2027년 12월 31일</td></tr>
+                    <tr><td>8.2</td><td>2026년 12월 31일 (곧 종료)</td></tr>
+                    <tr><td>8.1 이하</td><td>종료</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li>8.2 이하는 새로 올리는 목표로 삼기에 이미 늦었거나 늦어지는 중입니다.</li>
+                <li>기본 원칙은 <strong>호스팅이 제공하고, 사용 중인 CMS·플러그인이 지원하는 버전 중 보안 지원 기간이 긴 것</strong>입니다.</li>
+                <li>막 출시된 최신 메이저 버전보다는, 라이브러리와 플러그인 호환이 확인된 한두 단계 아래 버전이 현실적일 때가 많습니다.</li>
+            </ul>
+            <p>지원 기간은 바뀔 수 있으니 작업 시점에 <a href="https://www.php.net/supported-versions.php" target="_blank" rel="noopener" class="text-blue-600 hover:underline">PHP 공식 지원 버전 안내</a>를 확인하세요.</p>
+
+            <h2>3. 오래된 사이트에서 자주 깨지는 부분</h2>
+            <table>
+                <thead><tr><th>증상(오류 메시지)</th><th>원인</th><th>조치</th></tr></thead>
+                <tbody>
+                    <tr><td><code>Call to undefined function mysql_connect()</code></td><td><code>mysql_*</code> 함수가 PHP 7.0에서 제거됨</td><td>mysqli 또는 PDO로 교체</td></tr>
+                    <tr><td><code>undefined function ereg()</code>, <code>split()</code></td><td>PHP 7.0에서 제거됨</td><td><code>preg_*</code> 함수로 교체</td></tr>
+                    <tr><td><code>undefined function each()</code>, <code>create_function()</code></td><td>PHP 8.0에서 제거됨</td><td><code>foreach</code>, 익명 함수로 교체</td></tr>
+                    <tr><td><code>undefined function get_magic_quotes_gpc()</code></td><td>PHP 8.0에서 제거됨</td><td>호출 코드 정리. 이스케이프 처리는 별도로 점검</td></tr>
+                    <tr><td>클래스명과 같은 이름의 메서드(구형 생성자)가 동작하지 않음</td><td>PHP 8.0부터 생성자로 인식하지 않음</td><td><code>__construct</code>로 변경</td></tr>
+                    <tr><td><code>Undefined variable</code>, <code>Undefined array key</code> 경고가 쏟아짐</td><td>PHP 8.0에서 경고 수준이 높아짐</td><td>변수 초기화, <code>isset</code> 확인</td></tr>
+                    <tr><td><code>TypeError</code>로 화면이 멈춤</td><td>PHP 8에서 내장 함수의 인자 검사가 엄격해짐</td><td>넘기는 값의 타입 확인과 수정</td></tr>
+                    <tr><td>같은 코드인데 비교 결과가 달라짐</td><td>PHP 8.0에서 문자열과 숫자의 비교 규칙이 바뀜</td><td><code>===</code> 등 명시적 비교로 변경</td></tr>
+                    <tr><td><code>Creation of dynamic property is deprecated</code></td><td>PHP 8.2부터 선언하지 않은 속성 생성이 경고 대상</td><td>클래스에 속성을 선언</td></tr>
+                </tbody>
+            </table>
+            <p>오류 없이 <strong>결과만 달라지는 경우</strong>(비교, 날짜, 문자열 처리)가 가장 위험합니다. 화면이 멈추지 않으니 발견이 늦어지기 때문입니다. 그래서 점검은 "오류가 안 난다"가 아니라 "결과가 같은가"로 해야 합니다.</p>
+            <p>그 밖에 확인할 것은 다음과 같습니다.</p>
+            <ul>
+                <li><strong>확장 모듈</strong>: 오래전에 쓰던 모듈이 새 버전에서 없어졌을 수 있습니다. 예를 들어 mcrypt는 PHP 7.2에서 제거되었습니다.</li>
+                <li><strong>소스 암호화 도구</strong>: 소스가 인코딩되어 있다면 해당 도구가 새 PHP 버전을 지원하는지 확인합니다.</li>
+                <li><strong>외부 라이브러리·플러그인·테마</strong>: 직접 만든 코드보다 오래된 외부 코드가 더 문제인 경우가 많습니다.</li>
+                <li><strong>DB 버전</strong>: PHP와 별개로 MySQL·MariaDB 버전과 문자셋 설정도 함께 점검합니다.</li>
+            </ul>
+
+            <h2>4. 안전하게 진행하는 순서</h2>
+
+            <h3>① 현재 상태 파악</h3>
+            <p>PHP 버전, 사용 중인 확장 모듈, DB 버전, 외부 라이브러리, 정기 실행(cron) 작업, 메일·결제·SMS 같은 외부 연동을 목록으로 만듭니다. 이 목록이 곧 테스트 항목이 됩니다.</p>
+
+            <h3>② 백업 (복원까지 확인)</h3>
+            <p>파일과 DB를 모두 백업합니다. 백업은 <strong>실제로 복원해 보아야</strong> 쓸모가 있습니다. 가능하면 별도 환경에 복원해 열리는지 확인하세요.</p>
+
+            <h3>③ 테스트 서버 만들기</h3>
+            <ul>
+                <li>운영 파일과 DB를 복사해 별도 주소(예: 서브도메인)에 새 PHP 버전으로 올립니다.</li>
+                <li>검색에 노출되지 않도록 접속 제한이나 <code>noindex</code>를 설정합니다.</li>
+                <li>테스트 서버에서 <strong>고객에게 메일·문자가 나가거나 실제 결제가 일어나지 않도록</strong> 발송과 결제 설정을 끄거나 테스트 모드로 바꿉니다.</li>
+                <li>오류를 모두 볼 수 있게 <code>error_reporting</code>을 <code>E_ALL</code>로 두고 로그에 기록합니다. 운영 서버에서는 화면 출력(<code>display_errors</code>)을 끄세요.</li>
+            </ul>
+
+            <h3>④ 자동 점검 + 수동 점검</h3>
+            <p>먼저 새 버전의 PHP로 모든 파일의 문법 오류를 한 번에 찾습니다.</p>
+<pre><code># 새 PHP 버전으로 실행해야 합니다
+find . -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v '^No syntax errors'</code></pre>
+            <p>문법 검사는 "파일이 읽히는가"만 알려 줍니다. 제거된 함수를 호출하는 코드나 값의 변화는 실제로 화면을 눌러 보아야 드러납니다. 코드 호환성 검사 도구를 쓸 때는 <strong>목표로 하는 PHP 버전을 지원하는지</strong> 먼저 확인하세요.</p>
+
+            <h3>⑤ 작은 단계로 나눠 올리기 (필요한 경우)</h3>
+            <p>PHP 5.x 시절 사이트라면 한 번에 8.x로 올리면 오류가 쏟아져 원인 구분이 어렵습니다. <strong>PHP 7.4에서 제거된 함수를 먼저 정리한 뒤 8.x로 올리는 방식</strong>이 문제를 나누어 해결하기 좋습니다.</p>
+
+            <h3>⑥ 기능 테스트</h3>
+            <p>수정 후 아래를 실제로 눌러 봅니다.</p>
+            <ul>
+                <li>회원가입·로그인·비밀번호 찾기·로그아웃</li>
+                <li>게시글 쓰기·수정·삭제, 첨부파일 업로드·다운로드, 이미지 썸네일</li>
+                <li>검색, 페이지 이동, 관리자 화면</li>
+                <li>문의 메일과 자동 발송 메일, 문자 발송</li>
+                <li>결제·취소(테스트 모드), 정기 실행 작업</li>
+                <li>한글이 깨지는 곳이 없는지, 날짜와 금액 계산이 같은지</li>
+            </ul>
+
+            <h3>⑦ 전환과 되돌릴 준비</h3>
+            <ul>
+                <li>이용자가 가장 적은 시간대에 전환합니다.</li>
+                <li>전환 직전에 파일과 DB를 다시 백업합니다.</li>
+                <li>문제가 생기면 이전 PHP 버전으로 즉시 되돌릴 수 있는지(호스팅 설정에서 버전 선택이 가능한지) 미리 확인합니다.</li>
+                <li>전환 후 며칠은 PHP 오류 로그를 매일 확인합니다.</li>
+            </ul>
+
+            <h2>5. 하지 말아야 할 것</h2>
+            <ul>
+                <li>백업 없이 운영 서버의 PHP 버전을 바로 바꾸기</li>
+                <li>화면에 오류만 안 보이게 <code>display_errors</code>를 끄고 끝내기 (문제가 숨겨질 뿐입니다)</li>
+                <li>경고를 없애려고 <code>@</code> 연산자를 곳곳에 붙이기</li>
+                <li>점검 없이 "일단 열리니 괜찮다"고 판단하기</li>
+                <li>업그레이드 후 PHP 버전을 다시 방치하기 (지원 기간은 계속 줄어듭니다)</li>
+            </ul>
+
+            <h2>6. 직접 하기 어렵다면</h2>
+            <p>아래 경우라면 전문가의 진단을 먼저 받는 편이 안전합니다.</p>
+            <ul>
+                <li>만든 업체와 연락이 끊겼고 소스를 아는 사람이 없는 경우</li>
+                <li>직접 개발한 기능, 결제·회원 데이터가 많은 경우</li>
+                <li>소스가 암호화(인코딩)되어 있는 경우</li>
+                <li>그누보드4처럼 구형 프로그램을 쓰는 경우 (<a href="gnuboard4-php-upgrade.html" class="text-blue-600 hover:underline">그누보드4 PHP 업그레이드 방법</a>)</li>
+                <li>호스팅 이전도 함께 필요한 경우 (<a href="hosting-migration.html" class="text-blue-600 hover:underline">호스팅 이전 서비스</a>)</li>
+            </ul>
+            <p>업그레이드 후 정기 점검과 보안 패치 관리는 <a href="website-maintenance.html" class="text-blue-600 hover:underline">웹사이트 유지보수</a>로 이어서 맡기실 수 있습니다.</p>
+
+            <h2>자주 묻는 질문</h2>
+            <h3>PHP 5 사이트를 곧바로 최신 버전으로 올려도 되나요?</h3>
+            <p>가능은 하지만 오류가 한꺼번에 나와 원인을 가리기 어렵습니다. 테스트 서버에서 PHP 7.4로 먼저 제거된 함수를 정리한 뒤 8.x로 올리면 문제를 나누어 해결할 수 있습니다.</p>
+            <h3>업그레이드하면 사이트가 멈추나요?</h3>
+            <p>테스트 서버에서 충분히 검증한 뒤 이용자가 적은 시간에 전환하고 이전 버전으로 되돌릴 수 있게 준비하면, 중단 시간을 최소화할 수 있습니다.</p>
+            <h3>소스가 암호화되어 있거나 만든 업체가 없어도 가능한가요?</h3>
+            <p>소스가 암호화(인코딩)되어 있으면 해당 도구가 새 PHP 버전을 지원하는지 먼저 확인해야 합니다. 일반 소스라면 만든 업체가 없어도 분석 후 수정할 수 있는 경우가 많습니다.</p>
+
+            <h2>마무리</h2>
+            <p>오래된 PHP 사이트의 업그레이드는 버전 숫자를 바꾸는 일이 아니라, <strong>무엇이 달라지는지 확인하고 하나씩 검증하는 일</strong>입니다. 백업과 테스트 서버, 되돌릴 방법만 준비되어 있어도 위험은 크게 줄어듭니다. 아직 호스팅사 공지가 오기 전이라면 지금이 가장 여유 있게 진행할 수 있는 때입니다.</p>
+
+            <div class="flex flex-wrap gap-2 mt-10 pt-6 border-t border-gray-100">
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#PHP업그레이드</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#레거시PHP</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#PHP8호환성</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#홈페이지유지보수</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="py-16 px-6 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-xl font-bold mb-8">관련 글</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="gnuboard4-php-upgrade.html" class="hover:underline">구형 그누보드4 PHP 버전 업그레이드, 기존 홈페이지를 유지하면서 해결하는 방법</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">그누보드4 홈페이지의 호환성 문제와 업그레이드 절차를 정리했습니다.</p>
+                </article>
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 보안</span>
+                    <h3 class="font-bold mb-2"><a href="php2shell-check-patch.html" class="hover:underline">내 서버는 PHP2Shell에 안전한가: 버전 확인부터 패치·재시작까지</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">버전 확인, 패치와 재시작, 임시 조치, 침해 흔적 점검까지 정리했습니다.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 bg-black text-white">
+        <div class="max-w-2xl mx-auto text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">우리 사이트의 PHP 업그레이드, 무료로 진단해 드립니다.</h2>
+            <p class="text-gray-400 mb-8">현재 PHP 버전과 소스 상태를 확인하고 필요한 작업 범위를 안내해 드립니다.</p>
+            <a href="index.html#contact" class="inline-block bg-white text-black px-8 py-4 rounded-full font-semibold hover:bg-gray-200 transition">무료 진단 신청</a>
+        </div>
+    </section>
+
+    {% include footer.html %}
+
+</body>
+</html>
