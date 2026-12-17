@@ -1,0 +1,241 @@
+---
+nav: blog
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>제로보드4 PHP4 사이트를 PHP 8.4로: 웹호스팅 이전·업그레이드·호환성 작업 사례 | PHP.LAB 블로그</title>
+    <meta name="description" content="PHP4 시절의 제로보드4 사이트를 새 웹호스팅으로 이전하고 PHP 8.4에서 동작하도록 호환성 작업을 한 과정과, 이 과정에서 해결해야 하는 문제 유형을 정리했습니다.">
+    <meta name="keywords" content="제로보드4 PHP8, 제로보드4 업그레이드, 제로보드4 호스팅 이전, PHP4 PHP8 업그레이드, 제로보드4 호환성, 레거시 PHP 마이그레이션">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://gnudev.co.kr/zeroboard4-php84-migration.html">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PHP.LAB">
+    <meta property="og:title" content="제로보드4 PHP4 사이트를 PHP 8.4로: 웹호스팅 이전·업그레이드·호환성 작업 사례">
+    <meta property="og:description" content="PHP4 시절의 제로보드4 사이트를 새 호스팅으로 옮기고 PHP 8.4에서 동작하게 한 과정을 정리했습니다.">
+    <meta property="og:url" content="https://gnudev.co.kr/zeroboard4-php84-migration.html">
+    <meta property="og:locale" content="ko_KR">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="제로보드4 PHP4 사이트를 PHP 8.4로: 웹호스팅 이전·업그레이드·호환성 작업 사례">
+    <meta name="twitter:description" content="PHP4 시절의 제로보드4 사이트를 새 호스팅으로 옮기고 PHP 8.4에서 동작하게 한 과정을 정리했습니다.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #1a1a1a; }
+        .post-content h2 { font-size: 1.5rem; font-weight: 700; margin-top: 3rem; margin-bottom: 1rem; }
+        .post-content h3 { font-size: 1.125rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.75rem; }
+        .post-content p { color: #525252; line-height: 1.9; margin-bottom: 1.5rem; }
+        .post-content ul { margin: 0 0 1.5rem 0; padding-left: 0; list-style: none; }
+        .post-content li { color: #525252; line-height: 1.8; margin-bottom: 0.6rem; padding-left: 1.5rem; position: relative; }
+        .post-content li::before { content: "✓"; position: absolute; left: 0; color: #2563eb; font-weight: 700; }
+        .post-content strong { color: #1a1a1a; font-weight: 700; }
+        .post-content table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .post-content th, .post-content td { border-bottom: 1px solid #e5e7eb; padding: 0.75rem 0.5rem; text-align: left; color: #525252; vertical-align: top; }
+        .post-content th { color: #1a1a1a; font-weight: 700; }
+        .post-content p code, .post-content li code, .post-content td code { background: #f3f4f6; border-radius: 0.25rem; padding: 0.1rem 0.3rem; font-size: 0.85em; overflow-wrap: anywhere; }
+    </style>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://gnudev.co.kr/" },
+            { "@type": "ListItem", "position": 2, "name": "블로그", "item": "https://gnudev.co.kr/blog.html" },
+            { "@type": "ListItem", "position": 3, "name": "제로보드4 PHP4 사이트를 PHP 8.4로: 웹호스팅 이전·업그레이드·호환성 작업 사례", "item": "https://gnudev.co.kr/zeroboard4-php84-migration.html" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "제로보드4 PHP4 사이트를 PHP 8.4로: 웹호스팅 이전·업그레이드·호환성 작업 사례",
+        "description": "PHP4 시절의 제로보드4 사이트를 새 호스팅으로 옮기고 PHP 8.4에서 동작하게 한 과정을 정리했습니다.",
+        "datePublished": "2026-12-17",
+        "dateModified": "2026-12-17",
+        "url": "https://gnudev.co.kr/zeroboard4-php84-migration.html",
+        "mainEntityOfPage": "https://gnudev.co.kr/zeroboard4-php84-migration.html",
+        "author": { "@type": "Organization", "name": "PHP.LAB" },
+        "publisher": {
+            "@type": "Organization",
+            "name": "PHP.LAB",
+            "logo": { "@type": "ImageObject", "url": "https://gnudev.co.kr/favicon.ico" }
+        }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "제로보드4를 PHP 8.4에서 쓸 수 있나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "원본 그대로는 동작하지 않지만, 제거된 함수와 문법을 호환되게 수정하면 기존 사이트를 유지한 채 동작시킬 수 있는 경우가 많습니다. 소스와 추가 개발 정도에 따라 작업 범위가 달라지므로 진단이 먼저 필요합니다." }
+            },
+            {
+                "@type": "Question",
+                "name": "기존 게시글과 회원 데이터는 유지되나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "DB와 첨부파일을 그대로 옮기는 것이 원칙입니다. 다만 문자 인코딩이 다르면 한글이 깨질 수 있어 이전 전에 인코딩 상태를 확인하고 복원 테스트를 합니다." }
+            },
+            {
+                "@type": "Question",
+                "name": "호스팅 이전과 PHP 업그레이드를 함께 해야 하나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "구버전 PHP를 지원하지 않는 새 호스팅으로 옮긴다면 함께 진행해야 합니다. 두 작업을 한 번에 하면 원인 구분이 어려우므로 테스트 서버에서 단계를 나누어 검증하는 것이 안전합니다." }
+            }
+        ]
+    }
+    </script>
+    {% include gtag.html %}
+</head>
+<body class="antialiased">
+
+    {% include header.html %}
+
+    <a href="https://open.kakao.com/o/ssJ7X4vi" target="_blank" rel="noopener" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#FEE500] text-black px-5 py-3 rounded-full shadow-lg hover:brightness-95 transition font-semibold text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 3C6.477 3 2 6.463 2 10.7c0 2.708 1.844 5.09 4.63 6.446-.204.75-.738 2.71-.847 3.13-.135.523.191.516.402.375.166-.11 2.64-1.79 3.71-2.52.686.098 1.39.15 2.105.15 5.523 0 10-3.463 10-7.581C22 6.463 17.523 3 12 3z"/></svg>
+        카카오톡 문의
+    </a>
+
+    <section class="pt-32 pb-12 px-6 bg-gray-50">
+        <div class="max-w-2xl mx-auto">
+            <nav class="text-xs text-gray-400 mb-6" aria-label="breadcrumb">
+                <a href="index.html" class="hover:text-gray-600">홈</a>
+                <span class="mx-2">/</span>
+                <a href="blog.html" class="hover:text-gray-600">블로그</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-500">작업 사례</span>
+            </nav>
+            <span class="inline-block bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full mb-5">작업 사례</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-6 leading-tight">
+                제로보드4 PHP4 사이트를 PHP 8.4로: 웹호스팅 이전·업그레이드·호환성 작업 사례
+            </h1>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+                <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">P</span>
+                <span class="font-medium text-gray-700">PHP.LAB 개발팀</span>
+                <span>·</span>
+                <time datetime="2026-12-17">2026.12.17</time>
+                <span>·</span>
+                <span>7분 분량</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 px-6">
+        <article class="post-content max-w-2xl mx-auto">
+            <p>제로보드4는 PHP4 시절에 널리 쓰였던 게시판 프로그램입니다. 지금도 이 프로그램으로 운영되는 홈페이지가 남아 있지만, 오래된 호스팅이 종료되거나 PHP4·5 환경을 더는 지원하지 않으면 사이트를 옮겨야 하는 상황이 옵니다. 이 글은 <strong>PHP4 환경의 제로보드4 사이트를 새 웹호스팅으로 이전하고, PHP 8.4에서 동작하도록 호환성 작업을 진행한 과정</strong>을 정리한 것입니다. 고객 정보와 사이트 내용은 포함하지 않았습니다.</p>
+
+            <h2>1. 작업 전 상태</h2>
+            <ul>
+                <li>PHP4 시절에 만든 제로보드4 기반 사이트로, 기존 호스팅의 지원 종료로 이전이 필요했습니다.</li>
+                <li>새 호스팅은 최신 PHP 환경이어서, 이전과 PHP 업그레이드를 함께 해야 했습니다.</li>
+                <li>기존 게시글, 회원, 첨부파일, 디자인을 새로 만들지 않고 <strong>그대로 유지</strong>하는 것이 조건이었습니다.</li>
+            </ul>
+            <p>사이트를 새로 제작하면 가장 깔끔하지만 데이터 이전과 디자인 재작업 비용이 큽니다. 그래서 <strong>기존 소스를 수정해 최신 PHP에서 돌아가게 하는 방식</strong>을 택했습니다. (같은 방식의 구형 그누보드4 사례는 <a href="gnuboard4-php-upgrade.html" class="text-blue-600 hover:underline">그누보드4 PHP 업그레이드</a> 글을 참고하세요.)</p>
+
+            <h2>2. 작업 순서</h2>
+            <h3>① 진단과 백업</h3>
+            <p>기존 서버의 PHP 설정, DB 버전, 문자 인코딩, 사용 중인 스킨과 추가 기능, 정기 실행 작업을 파악하고 <strong>파일과 DB를 모두 백업</strong>했습니다. 백업은 별도 환경에 복원해 열리는지까지 확인합니다.</p>
+
+            <h3>② 테스트 서버 구성</h3>
+            <p>새 호스팅에 운영 주소와 분리된 테스트 주소를 만들어 복사본을 올렸습니다. 이 단계에서 외부에 공개되지 않도록 접속을 제한하고, 메일·문자 발송은 막아 두었습니다.</p>
+
+            <h3>③ 호환성 수정</h3>
+            <p>PHP 8.4에서 오류가 나는 부분을 로그로 확인하며 하나씩 수정했습니다. 어떤 문제를 만나는지는 아래 3장에 정리했습니다.</p>
+
+            <h3>④ 기능 검증</h3>
+            <p>회원가입·로그인, 게시글 쓰기·수정·삭제, 첨부파일 업로드·다운로드, 검색, 관리자 화면, 한글 표시를 실제로 눌러 확인했습니다. 오류가 안 나는 것과 결과가 같은 것은 다르므로, 기존 사이트와 화면을 나란히 비교했습니다.</p>
+
+            <h3>⑤ 이전과 전환</h3>
+            <p>전환 직전에 최신 데이터를 다시 백업해 이전하고, 도메인 연결을 바꾼 뒤 주요 기능을 재확인했습니다. 이후 일정 기간 오류 로그를 확인합니다. 무중단 이전 절차는 <a href="blog-post-template.html" class="text-blue-600 hover:underline">호스팅 이전 글</a>에도 정리되어 있습니다.</p>
+
+            <h2>3. PHP4 코드가 PHP 8.4에서 막히는 지점</h2>
+            <p>아래는 PHP4 시절 코드에서 흔히 마주치는 문제 유형입니다. 사이트마다 해당하는 항목은 다릅니다.</p>
+            <table>
+                <thead><tr><th>문제</th><th>설명</th><th>조치</th></tr></thead>
+                <tbody>
+                    <tr><td><code>mysql_*</code> 함수</td><td>PHP 7.0에서 제거되어 DB 연결부터 실패</td><td>mysqli로 교체하고 기존 호출을 감싸는 방식 검토</td></tr>
+                    <tr><td>전역변수 자동 등록(register_globals)에 의존한 코드</td><td>폼·URL 값이 변수로 자동 생성된다는 전제로 작성된 코드는 새 PHP에서 변수가 비어 있음</td><td>필요한 값을 <code>$_GET</code>, <code>$_POST</code> 등에서 명시적으로 받도록 수정</td></tr>
+                    <tr><td>제거된 함수(<code>ereg</code>, <code>split</code> 등)</td><td>호출 시 치명적 오류</td><td><code>preg_*</code>, <code>explode</code> 등으로 교체</td></tr>
+                    <tr><td>짧은 PHP 태그(<code>&lt;?</code>)</td><td>서버 설정에 따라 코드가 그대로 화면에 출력됨</td><td><code>&lt;?php</code>로 변경</td></tr>
+                    <tr><td>구형 세션 함수·예약 배열</td><td>PHP 5.4 이후 제거된 방식이 남아 있을 수 있음</td><td><code>$_SESSION</code> 등 현재 방식으로 교체</td></tr>
+                    <tr><td>PHP4식 클래스·참조 문법</td><td>구형 생성자 방식 등이 PHP 8에서 동작하지 않음</td><td><code>__construct</code> 등으로 수정</td></tr>
+                    <tr><td>엄격해진 타입·경고</td><td>정의되지 않은 변수·배열 키 사용이 경고로 쏟아지거나 오류로 이어짐</td><td>변수 초기화와 존재 확인 추가</td></tr>
+                    <tr><td>문자 인코딩(EUC-KR 등)</td><td>DB·파일·화면 인코딩이 맞지 않으면 한글이 깨짐</td><td>인코딩 상태를 확인해 설정을 맞추거나 변환 여부를 결정</td></tr>
+                </tbody>
+            </table>
+            <p>이 가운데 <strong>전역변수 자동 등록에 의존한 코드</strong>는 오류 메시지 없이 "값이 비어서 이상하게 동작"하기 쉬워, 화면이 열리는 것만으로는 안심할 수 없습니다. 제로보드4처럼 옛 방식 코드가 많은 프로그램은 특히 파일 전체를 훑어 확인해야 합니다.</p>
+
+            <h2>4. 보안도 함께 점검해야 합니다</h2>
+            <ul>
+                <li>제로보드4는 공식 개발이 중단된 프로그램이어서, 알려진 취약점이 그대로 남아 있을 수 있습니다.</li>
+                <li>입력값 검증이 부족한 코드, 업로드 경로 제한, 관리자 접근 제한을 함께 점검합니다.</li>
+                <li>이전 전에 <strong>사이트에 이미 심어진 악성 파일</strong>이 없는지 확인해야, 새 서버로 그대로 옮기는 일을 막을 수 있습니다.</li>
+                <li>PHP 버전이 최신이어도 소스의 취약점이 사라지지는 않습니다. (<a href="php-security-patch-upgrade.html" class="text-blue-600 hover:underline">PHP 보안 패치를 미루면 안 되는 이유</a>)</li>
+            </ul>
+
+            <h2>5. 이런 경우에 적합합니다</h2>
+            <ul>
+                <li>호스팅사가 PHP4·5를 종료하거나 이전을 요구하는 경우</li>
+                <li>게시글·회원 데이터를 유지한 채 운영을 이어가야 하는 경우</li>
+                <li>만든 업체가 없거나 소스를 아는 사람이 없는 경우</li>
+                <li>재제작 비용은 부담스럽지만 최소한 안전한 환경으로 옮기고 싶은 경우</li>
+            </ul>
+            <p>반대로 기능이 크게 바뀌어야 하거나 디자인을 새로 만들고 싶다면, 이전과 별도로 재제작을 검토하는 편이 나을 수 있습니다. 진단 후에 두 방식의 장단점을 함께 안내해 드립니다. 업그레이드 일반 절차는 <a href="php-legacy-upgrade-guide.html" class="text-blue-600 hover:underline">오래된 PHP 홈페이지 업그레이드 방법</a>을 참고하세요.</p>
+
+            <h2>자주 묻는 질문</h2>
+            <h3>제로보드4를 PHP 8.4에서 쓸 수 있나요?</h3>
+            <p>원본 그대로는 동작하지 않지만, 제거된 함수와 문법을 호환되게 수정하면 기존 사이트를 유지한 채 동작시킬 수 있는 경우가 많습니다. 소스와 추가 개발 정도에 따라 작업 범위가 달라지므로 진단이 먼저 필요합니다.</p>
+            <h3>기존 게시글과 회원 데이터는 유지되나요?</h3>
+            <p>DB와 첨부파일을 그대로 옮기는 것이 원칙입니다. 다만 문자 인코딩이 다르면 한글이 깨질 수 있어 이전 전에 인코딩 상태를 확인하고 복원 테스트를 합니다.</p>
+            <h3>호스팅 이전과 PHP 업그레이드를 함께 해야 하나요?</h3>
+            <p>구버전 PHP를 지원하지 않는 새 호스팅으로 옮긴다면 함께 진행해야 합니다. 두 작업을 한 번에 하면 원인 구분이 어려우므로 테스트 서버에서 단계를 나누어 검증하는 것이 안전합니다.</p>
+
+            <h2>마무리</h2>
+            <p>PHP4 시절의 사이트도 사이트를 새로 만들지 않고 최신 환경으로 옮길 수 있는 경우가 많습니다. 핵심은 <strong>백업, 테스트 서버, 오류 로그 기반 수정, 결과 비교 검증</strong>입니다. 운영 중인 제로보드4 사이트가 있다면 현재 소스와 호스팅 상태를 확인한 뒤 작업 범위를 안내해 드립니다. 이전 후 관리는 <a href="website-maintenance.html" class="text-blue-600 hover:underline">웹사이트 유지보수</a>로 이어서 맡기실 수 있습니다.</p>
+
+            <div class="flex flex-wrap gap-2 mt-10 pt-6 border-t border-gray-100">
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#제로보드4</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#PHP8.4</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#호스팅이전</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#PHP호환성</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="py-16 px-6 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-xl font-bold mb-8">관련 글</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="gnuboard4-php-upgrade.html" class="hover:underline">구형 그누보드4 PHP 버전 업그레이드, 기존 홈페이지를 유지하면서 해결하는 방법</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">그누보드4 홈페이지의 호환성 문제와 업그레이드 절차를 정리했습니다.</p>
+                </article>
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="php-legacy-upgrade-guide.html" class="hover:underline">오래된 PHP 홈페이지, 최신 버전으로 안전하게 업그레이드하는 방법</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">깨지는 부분과 안전한 진행 순서를 정리했습니다.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 bg-black text-white">
+        <div class="max-w-2xl mx-auto text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">운영 중인 제로보드4 사이트, 무료로 진단해 드립니다.</h2>
+            <p class="text-gray-400 mb-8">현재 소스와 호스팅 상태를 확인하고 이전·업그레이드 범위를 안내해 드립니다.</p>
+            <a href="index.html#contact" class="inline-block bg-white text-black px-8 py-4 rounded-full font-semibold hover:bg-gray-200 transition">무료 진단 신청</a>
+        </div>
+    </section>
+
+    {% include footer.html %}
+
+</body>
+</html>
