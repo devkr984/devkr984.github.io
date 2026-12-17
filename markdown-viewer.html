@@ -70,6 +70,7 @@ nav: tools
             <button type="button" id="btn-open" class="tool-btn">.md 열기</button>
             <input type="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain" class="hidden">
             <button type="button" id="btn-save" class="tool-btn">.md 저장</button>
+            <button type="button" id="btn-copy-preview" class="tool-btn">미리보기 복사</button>
             <button type="button" id="btn-copy" class="tool-btn">HTML 복사</button>
             <button type="button" id="btn-print" class="tool-btn">PDF 저장 (인쇄)</button>
             <button type="button" id="btn-clear" class="tool-btn">비우기</button>
@@ -214,6 +215,37 @@ nav: tools
                 function () { flash('HTML을 복사했습니다.'); },
                 function () { flash('복사에 실패했습니다.'); }
             );
+        });
+
+        // 미리보기를 서식 그대로 복사 (워드·메일·에디터에 붙여넣기용)
+        document.getElementById('btn-copy-preview').addEventListener('click', function () {
+            render();
+            var html = preview.innerHTML;
+            var text = preview.innerText;
+
+            function fallback() {
+                var range = document.createRange();
+                range.selectNodeContents(preview);
+                var sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) {}
+                sel.removeAllRanges();
+                flash(ok ? '미리보기를 복사했습니다.' : '복사에 실패했습니다.');
+            }
+
+            if (navigator.clipboard && window.ClipboardItem) {
+                navigator.clipboard.write([new ClipboardItem({
+                    'text/html': new Blob([html], { type: 'text/html' }),
+                    'text/plain': new Blob([text], { type: 'text/plain' })
+                })]).then(
+                    function () { flash('미리보기를 복사했습니다.'); },
+                    fallback
+                );
+            } else {
+                fallback();
+            }
         });
 
         document.getElementById('btn-print').addEventListener('click', function () { render(); window.print(); });
