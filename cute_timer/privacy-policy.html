@@ -20,10 +20,18 @@
 <h1>Cute Timer 개인정보처리방침</h1>
 <p>시행일: 2026년 12월 20일</p>
 
-<p><strong>요약: Cute Timer는 개인정보를 수집하지 않습니다.</strong> 앱은 인터넷에 연결하지 않으며, 모든 정보는 사용자의 기기 안에만 저장됩니다.</p>
+<p><strong>요약: Cute Timer는 타이머 정보를 기기 안에만 저장하며, 개발자는 개인정보를 수집하지 않습니다.</strong> 다만 홈 화면 하단의 배너 광고는 Google AdMob이 제공하므로, 광고를 보여주기 위해 Google이 광고 식별자 등 일부 정보를 처리합니다.</p>
 
 <h2>1. 수집하는 정보</h2>
-<p>[개발자 이름 또는 상호](이하 "개발자")는 Cute Timer(이하 "앱")를 통해 이름, 이메일, 위치, 연락처, 기기 식별자, 사용 기록 등 어떤 개인정보도 수집·전송·판매·공유하지 않습니다. 앱에는 회원가입과 로그인이 없고, 광고·분석·충돌 보고 등 외부 서비스(SDK)도 포함되어 있지 않습니다. 앱은 인터넷 접근 권한을 요청하지 않습니다.</p>
+<p>[개발자 이름 또는 상호](이하 "개발자")는 Cute Timer(이하 "앱")를 통해 이름, 이메일, 연락처 등 어떤 개인정보도 직접 수집하지 않으며, 회원가입과 로그인도 없습니다. 앱에는 분석·충돌 보고 서비스(SDK)가 없습니다. 앱에 포함된 외부 서비스는 광고를 위한 <strong>Google AdMob(Google Mobile Ads SDK)</strong> 하나뿐입니다.</p>
+
+<h2>광고 (Google AdMob)</h2>
+<p>앱은 홈 화면 하단에 배너 광고 한 개를 표시합니다. 광고를 불러오고 표시하기 위해 Google AdMob은 기기의 <strong>광고 ID, IP 주소(대략적인 위치 추정에 사용), 기기·앱 정보, 광고 상호작용과 진단 정보</strong>를 수집하고 처리할 수 있습니다. 이 정보는 개발자가 아니라 Google이 처리하며, 개발자는 이를 받거나 저장하지 않습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/partner-sites">Google이 파트너 사이트·앱의 정보를 사용하는 방식</a>과 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 참고하세요.</p>
+<ul>
+<li>유럽경제지역(EEA), 영국 등 동의가 필요한 지역에서는 앱을 처음 실행할 때 Google의 동의 관리 도구(UMP)로 광고 관련 동의를 묻습니다. 동의하지 않으면 광고가 표시되지 않거나 개인 맞춤이 아닌 광고가 표시될 수 있습니다.</li>
+<li>기기 설정(설정 &gt; Google &gt; 광고)에서 맞춤 광고를 끄거나 광고 ID를 재설정·삭제할 수 있습니다.</li>
+<li>타이머 시간·상태·알림 설정은 광고 서비스에 전달되지 않습니다.</li>
+</ul>
 
 <h2>2. 기기에 저장되는 정보</h2>
 <p>앱이 동작하기 위해 아래 정보가 사용자의 기기에만 저장되며, 개발자는 접근할 수 없습니다.</p>
@@ -40,15 +48,17 @@
 <tr><td>알림(POST_NOTIFICATIONS)</td><td>타이머가 끝났을 때 알림을 보여주기 위해</td></tr>
 <tr><td>정확한 알람(USE_EXACT_ALARM / SCHEDULE_EXACT_ALARM)</td><td>설정한 시간에 맞춰 타이머가 정확히 끝나도록 하기 위해</td></tr>
 <tr><td>진동(VIBRATE)</td><td>타이머가 끝났을 때 진동으로 알리기 위해 (설정에서 끌 수 있음)</td></tr>
+<tr><td>인터넷·네트워크 상태(INTERNET, ACCESS_NETWORK_STATE)</td><td>배너 광고를 불러오기 위해서만 사용</td></tr>
+<tr><td>광고 ID(AD_ID)</td><td>Google AdMob이 광고를 제공하고 측정하기 위해 사용</td></tr>
 <tr><td>부팅 완료 수신(RECEIVE_BOOT_COMPLETED)</td><td>기기를 다시 켠 뒤에도 진행 중인 타이머의 알람을 다시 설정하기 위해</td></tr>
 </table>
-<p>이 권한들로 얻은 정보는 기기 밖으로 나가지 않습니다.</p>
+<p>알림·알람·진동·부팅 권한으로 얻은 정보는 기기 밖으로 나가지 않습니다. 네트워크와 광고 ID 권한은 위 "광고" 항목의 목적에만 쓰입니다.</p>
 
 <h2>4. 제3자 제공</h2>
-<p>앱은 어떤 정보도 제3자에게 제공하지 않습니다.</p>
+<p>개발자는 어떤 정보도 판매하거나 제3자에게 제공하지 않습니다. 광고 표시를 위해 Google AdMob이 위 "광고" 항목의 정보를 처리하는 것은 예외입니다.</p>
 
 <h2>5. 아동의 개인정보</h2>
-<p>앱은 아동을 포함한 누구의 개인정보도 수집하지 않습니다.</p>
+<p>앱은 13세 미만 아동을 대상으로 하지 않으며, 13세 미만 아동의 개인정보를 알고서 수집하지 않습니다.</p>
 
 <h2>6. 방침의 변경</h2>
 <p>이 방침이 바뀌면 이 페이지에 변경된 내용과 시행일을 게시합니다.</p>
@@ -63,10 +73,18 @@
 <h1>Cute Timer Privacy Policy</h1>
 <p>Effective date: December 20, 2026</p>
 
-<p><strong>Summary: Cute Timer does not collect any personal data.</strong> The app does not connect to the internet, and everything it stores stays on your device.</p>
+<p><strong>Summary: Cute Timer stores your timer data only on your device, and the developer does not collect personal data.</strong> The banner ad at the bottom of the home screen is provided by Google AdMob, so Google processes some information, such as the advertising ID, to show it.</p>
 
 <h2>1. Information we collect</h2>
-<p>[Developer name] ("we") do not collect, transmit, sell or share any personal data through Cute Timer ("the app"), such as your name, email, location, contacts, device identifiers or usage history. The app has no accounts or sign-in, and contains no advertising, analytics or crash-reporting services (SDKs). The app does not request internet access.</p>
+<p>[Developer name] ("we") do not directly collect personal data such as your name, email or contacts through Cute Timer ("the app"). The app has no accounts or sign-in and no analytics or crash-reporting services (SDKs). The only third-party service in the app is <strong>Google AdMob (Google Mobile Ads SDK)</strong>, used for advertising.</p>
+
+<h2>Advertising (Google AdMob)</h2>
+<p>The app shows one banner ad at the bottom of the home screen. To load and show it, Google AdMob may collect and process the device's <strong>advertising ID, IP address (used to estimate approximate location), device and app information, ad interactions and diagnostics</strong>. This is processed by Google, not by us, and we do not receive or store it. See <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites or apps that use its services</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+<ul>
+<li>In the European Economic Area, the UK and other regions that require consent, the app asks for ad-related consent through Google's consent tool (UMP) the first time it runs. Without consent, ads may not be shown or may not be personalized.</li>
+<li>You can turn off personalized ads or reset or delete your advertising ID in your device settings (Settings &gt; Google &gt; Ads).</li>
+<li>Your timer length, state and alert settings are never sent to the ad service.</li>
+</ul>
 
 <h2>2. Information stored on your device</h2>
 <p>To work, the app stores the following only on your device. We cannot access it.</p>
@@ -83,15 +101,17 @@
 <tr><td>Notifications (POST_NOTIFICATIONS)</td><td>To show a notification when the timer ends</td></tr>
 <tr><td>Exact alarms (USE_EXACT_ALARM / SCHEDULE_EXACT_ALARM)</td><td>So the timer ends at exactly the time you set</td></tr>
 <tr><td>Vibration (VIBRATE)</td><td>To vibrate when the timer ends (can be turned off in Settings)</td></tr>
+<tr><td>Internet and network state (INTERNET, ACCESS_NETWORK_STATE)</td><td>Used only to load the banner ad</td></tr>
+<tr><td>Advertising ID (AD_ID)</td><td>Used by Google AdMob to serve and measure ads</td></tr>
 <tr><td>Receive boot completed (RECEIVE_BOOT_COMPLETED)</td><td>To set the alarm of a running timer again after the device restarts</td></tr>
 </table>
-<p>Nothing obtained through these permissions leaves your device.</p>
+<p>Nothing obtained through the notification, alarm, vibration and boot permissions leaves your device. The network and advertising ID permissions are used only for the purpose described under "Advertising".</p>
 
 <h2>4. Sharing with third parties</h2>
-<p>The app does not share any information with third parties.</p>
+<p>We do not sell or share any information with third parties. The exception is Google AdMob processing the information described under "Advertising" to show the ad.</p>
 
 <h2>5. Children</h2>
-<p>The app does not collect personal data from anyone, including children.</p>
+<p>The app is not directed to children under 13, and we do not knowingly collect personal data from children under 13.</p>
 
 <h2>6. Changes to this policy</h2>
 <p>If this policy changes, we will post the changes and the new effective date on this page.</p>
