@@ -23,6 +23,7 @@
 | 오래된 PHP 홈페이지 업그레이드 | 2026-12-12 | php-legacy-upgrade-guide.html |
 | 운영 중인 영카트에 기능 추가 | 2026-12-13 | yeongcart-add-features.html |
 | 제로보드4 PHP4 → PHP 8.4 이전 사례 | 2026-12-17 | zeroboard4-php84-migration.html |
+| 그누보드 업그레이드 후 오류 증상별 해결 | 2027-01-01 | gnuboard-upgrade-errors.html |
 
 ---
 

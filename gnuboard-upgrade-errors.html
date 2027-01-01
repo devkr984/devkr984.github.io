@@ -1,0 +1,266 @@
+---
+nav: blog
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>그누보드 업그레이드 후 오류가 날 때: 증상별 원인과 해결 순서 | PHP.LAB 블로그</title>
+    <meta name="description" content="그누보드 버전업이나 PHP 업그레이드 뒤에 흰 화면, 500 오류, 로그인 불가, 한글 깨짐, 업로드 오류가 생겼을 때 증상별 원인을 찾고 복구하는 순서를 정리했습니다.">
+    <meta name="keywords" content="그누보드 업그레이드 오류, 그누보드5 PHP 8 오류, 그누보드 흰 화면, 그누보드 500 오류, 그누보드 버전업 오류, 그누보드 로그인 안됨, 그누보드 업그레이드 후 오류">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://gnudev.co.kr/gnuboard-upgrade-errors.html">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PHP.LAB">
+    <meta property="og:title" content="그누보드 업그레이드 후 오류가 날 때: 증상별 원인과 해결 순서">
+    <meta property="og:description" content="그누보드 버전업·PHP 업그레이드 뒤에 생기는 오류를 증상별로 진단하고 복구하는 방법을 정리했습니다.">
+    <meta property="og:url" content="https://gnudev.co.kr/gnuboard-upgrade-errors.html">
+    <meta property="og:locale" content="ko_KR">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="그누보드 업그레이드 후 오류가 날 때: 증상별 원인과 해결 순서">
+    <meta name="twitter:description" content="그누보드 버전업·PHP 업그레이드 뒤에 생기는 오류를 증상별로 진단하고 복구하는 방법을 정리했습니다.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #1a1a1a; }
+        .post-content h2 { font-size: 1.5rem; font-weight: 700; margin-top: 3rem; margin-bottom: 1rem; }
+        .post-content h3 { font-size: 1.125rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.75rem; }
+        .post-content p { color: #525252; line-height: 1.9; margin-bottom: 1.5rem; }
+        .post-content ul { margin: 0 0 1.5rem 0; padding-left: 0; list-style: none; }
+        .post-content li { color: #525252; line-height: 1.8; margin-bottom: 0.6rem; padding-left: 1.5rem; position: relative; }
+        .post-content li::before { content: "✓"; position: absolute; left: 0; color: #2563eb; font-weight: 700; }
+        .post-content ol { margin: 0 0 1.5rem 0; padding-left: 1.5rem; list-style: decimal; }
+        .post-content ol li { padding-left: 0.25rem; }
+        .post-content ol li::before { content: none; }
+        .post-content strong { color: #1a1a1a; font-weight: 700; }
+        .post-content table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .post-content th, .post-content td { border-bottom: 1px solid #e5e7eb; padding: 0.75rem 0.5rem; text-align: left; color: #525252; vertical-align: top; }
+        .post-content th { color: #1a1a1a; font-weight: 700; }
+        .post-content pre { background: #111827; color: #e5e7eb; border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; overflow-x: auto; font-size: 0.8125rem; line-height: 1.7; }
+        .post-content p code, .post-content li code, .post-content td code { background: #f3f4f6; border-radius: 0.25rem; padding: 0.1rem 0.3rem; font-size: 0.85em; overflow-wrap: anywhere; }
+    </style>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://gnudev.co.kr/" },
+            { "@type": "ListItem", "position": 2, "name": "블로그", "item": "https://gnudev.co.kr/blog.html" },
+            { "@type": "ListItem", "position": 3, "name": "그누보드 업그레이드 후 오류가 날 때: 증상별 원인과 해결 순서", "item": "https://gnudev.co.kr/gnuboard-upgrade-errors.html" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "그누보드 업그레이드 후 오류가 날 때: 증상별 원인과 해결 순서",
+        "description": "그누보드 버전업·PHP 업그레이드 뒤에 생기는 오류를 증상별로 진단하고 복구하는 방법을 정리했습니다.",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "url": "https://gnudev.co.kr/gnuboard-upgrade-errors.html",
+        "mainEntityOfPage": "https://gnudev.co.kr/gnuboard-upgrade-errors.html",
+        "author": { "@type": "Organization", "name": "PHP.LAB" },
+        "publisher": {
+            "@type": "Organization",
+            "name": "PHP.LAB",
+            "logo": { "@type": "ImageObject", "url": "https://gnudev.co.kr/favicon.ico" }
+        }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "그누보드 업그레이드 후 흰 화면만 나옵니다. 어떻게 하나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "PHP 치명적 오류일 가능성이 높습니다. 호스팅의 PHP 오류 로그에서 어떤 파일의 어떤 줄에서 오류가 났는지 확인하세요. 대부분 구버전 스킨·플러그인·개별 수정 코드가 새 PHP에서 제거된 함수를 호출하는 경우입니다." }
+            },
+            {
+                "@type": "Question",
+                "name": "업그레이드하면 게시글과 회원 데이터가 사라지나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "DB와 data 폴더를 덮어쓰지 않으면 데이터는 유지됩니다. 다만 파일을 덮어쓰는 과정에서 설정 파일이나 data 폴더가 지워지는 실수가 생길 수 있으므로 작업 전에 파일과 DB를 모두 백업해야 합니다." }
+            },
+            {
+                "@type": "Question",
+                "name": "오류를 바로 해결하기 어렵다면 임시로 되돌릴 수 있나요?",
+                "acceptedAnswer": { "@type": "Answer", "text": "업그레이드 직전 백업이 있다면 파일과 DB를 함께 복원하고, 호스팅에서 PHP 버전을 이전 버전으로 되돌릴 수 있습니다. 복원 후 테스트 환경에서 원인을 해결한 뒤 다시 진행하는 것이 안전합니다." }
+            }
+        ]
+    }
+    </script>
+    {% include gtag.html %}
+</head>
+<body class="antialiased">
+
+    {% include header.html %}
+
+    <a href="https://open.kakao.com/o/ssJ7X4vi" target="_blank" rel="noopener" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#FEE500] text-black px-5 py-3 rounded-full shadow-lg hover:brightness-95 transition font-semibold text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 3C6.477 3 2 6.463 2 10.7c0 2.708 1.844 5.09 4.63 6.446-.204.75-.738 2.71-.847 3.13-.135.523.191.516.402.375.166-.11 2.64-1.79 3.71-2.52.686.098 1.39.15 2.105.15 5.523 0 10-3.463 10-7.581C22 6.463 17.523 3 12 3z"/></svg>
+        카카오톡 문의
+    </a>
+
+    <section class="pt-32 pb-12 px-6 bg-gray-50">
+        <div class="max-w-2xl mx-auto">
+            <nav class="text-xs text-gray-400 mb-6" aria-label="breadcrumb">
+                <a href="index.html" class="hover:text-gray-600">홈</a>
+                <span class="mx-2">/</span>
+                <a href="blog.html" class="hover:text-gray-600">블로그</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-500">그누보드 오류 해결</span>
+            </nav>
+            <span class="inline-block bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full mb-5">그누보드 오류 해결</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-6 leading-tight">
+                그누보드 업그레이드 후 오류가 날 때: 증상별 원인과 해결 순서
+            </h1>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+                <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">P</span>
+                <span class="font-medium text-gray-700">PHP.LAB 개발팀</span>
+                <span>·</span>
+                <time datetime="2027-01-01">2027.01.01</time>
+                <span>·</span>
+                <span>7분 분량</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 px-6">
+        <article class="post-content max-w-2xl mx-auto">
+            <p>호스팅사의 안내에 따라 PHP 버전을 올렸거나 그누보드를 최신 버전으로 업데이트했는데, 갑자기 <strong>흰 화면이 나오거나 로그인이 안 되고 글이 깨져 보이는</strong> 경우가 많습니다. 당황해서 여러 곳을 한꺼번에 고치면 원인을 더 찾기 어려워집니다. 이 글은 그누보드 업그레이드 뒤에 생기는 오류를 <strong>증상별로 나누어 원인을 좁히고 복구하는 순서</strong>를 정리한 것입니다.</p>
+
+            <h2>1. 먼저 무엇이 바뀌었는지 구분하세요</h2>
+            <table>
+                <thead><tr><th>바뀐 것</th><th>오류가 생기는 이유</th></tr></thead>
+                <tbody>
+                    <tr><td>PHP 버전만 올렸다</td><td>기존 코드(스킨, 플러그인, 개별 수정 코드)가 새 PHP에서 제거된 함수나 엄격해진 규칙에 걸립니다.</td></tr>
+                    <tr><td>그누보드 파일을 최신으로 덮어썼다</td><td>설정 파일·data 폴더 유실, 수정해 둔 코어 파일이 원본으로 덮이는 문제, 스킨과 코어 버전 불일치가 생깁니다.</td></tr>
+                    <tr><td>둘 다 했다</td><td>원인이 섞여 구분이 어렵습니다. 가능하면 하나씩 나누어 진행하세요.</td></tr>
+                </tbody>
+            </table>
+            <p>같은 오류라도 원인에 따라 해결 방법이 달라집니다. 작업 직전에 <strong>파일과 DB를 모두 백업</strong>해 두었다면 가장 빠른 해결책은 복원입니다. 아래 순서는 복원이 어렵거나 원인을 찾아 고치고 싶을 때 쓰는 방법입니다.</p>
+
+            <h2>2. 증상별 원인과 조치</h2>
+            <table>
+                <thead><tr><th>증상</th><th>가능한 원인</th><th>확인·조치</th></tr></thead>
+                <tbody>
+                    <tr><td>흰 화면, 500 오류</td><td>PHP 치명적 오류. 구버전 스킨·플러그인이 제거된 함수를 호출</td><td>오류 로그로 파일과 줄 확인 후 해당 코드 수정. 스킨은 기본 스킨으로 임시 변경</td></tr>
+                    <tr><td><code>Call to undefined function each()</code> 등</td><td><code>each</code>, <code>create_function</code>, <code>get_magic_quotes_gpc</code> 같은 함수는 PHP 8에서 제거됨</td><td><code>foreach</code>, 익명 함수 등으로 교체</td></tr>
+                    <tr><td>화면에 <code>Warning</code>, <code>Deprecated</code> 문구 노출</td><td>PHP 8에서 경고 수준이 높아져 옛 코드가 경고를 출력</td><td>운영 화면에서는 오류 출력을 끄고 로그로 기록한 뒤, 경고가 나는 코드를 수정</td></tr>
+                    <tr><td>DB 연결 오류</td><td>덮어쓰기로 DB 설정 파일이 초기화되었거나 DB 접속 정보가 바뀜</td><td>백업해 둔 DB 설정 파일 복원, 호스팅의 DB 접속 정보 확인</td></tr>
+                    <tr><td>로그인이 안 되거나 계속 로그인 화면으로 돌아옴</td><td>세션 저장 경로 권한 문제, 쿠키·도메인 설정, 세션 관련 설정 변경</td><td>세션 저장 폴더의 쓰기 권한 확인, PHP 세션 설정 확인</td></tr>
+                    <tr><td>한글이 깨짐(물음표, 이상한 문자)</td><td>DB·파일·화면의 문자 인코딩 불일치</td><td>DB 문자셋과 접속 설정, 파일 인코딩 확인</td></tr>
+                    <tr><td>이미지 업로드·썸네일 실패</td><td>data 폴더 권한이나 소유자 변경, 이미지 처리 확장(GD) 누락</td><td>data 폴더와 하위 폴더 쓰기 권한 확인, PHP 확장 모듈 확인</td></tr>
+                    <tr><td>에디터, 게시판 화면이 깨짐</td><td>구버전 에디터 플러그인·스킨이 새 버전과 맞지 않음</td><td>스킨·플러그인 업데이트 또는 교체</td></tr>
+                    <tr><td>관리자 특정 메뉴에서 쿼리 오류</td><td>업그레이드에 필요한 DB 변경이 적용되지 않음</td><td>사용 버전의 업데이트 안내를 확인하고, 필요하면 관리자의 DB 업그레이드 항목 실행</td></tr>
+                </tbody>
+            </table>
+            <p>표의 원인은 자주 마주치는 유형입니다. 사이트마다 실제 원인은 다르므로 <strong>추측하지 말고 로그에서 오류 내용을 확인</strong>하는 것이 먼저입니다.</p>
+
+            <h2>3. 진단 순서</h2>
+            <ol>
+                <li><strong>오류 로그를 확인합니다.</strong> 호스팅 관리 화면의 PHP 오류 로그에 오류 종류, 파일 경로, 줄 번호가 남습니다. 흰 화면의 대부분은 여기서 원인이 나옵니다.</li>
+                <li><strong>스킨과 플러그인을 임시로 기본값으로 돌립니다.</strong> 기본 스킨으로 바꾸었을 때 정상이라면 사용 중이던 스킨이 원인입니다. 관리자에 들어갈 수 없다면 DB에서 스킨 설정을 바꾸거나 해당 폴더의 이름을 바꾸는 방법이 있습니다.</li>
+                <li><strong>개별 수정한 파일을 찾습니다.</strong> 직접 수정해 둔 코어 파일이나 <code>extend</code> 폴더의 파일이 새 버전에서 충돌하는 경우가 많습니다.</li>
+                <li><strong>제거된 함수를 한꺼번에 찾습니다.</strong> 서버에서 아래 명령으로 찾을 수 있습니다.</li>
+            </ol>
+<pre><code># 사이트 루트에서 실행 (스킨, 플러그인, 테마, 확장 파일 검색)
+grep -rnE "\b(each|create_function|get_magic_quotes_gpc|mysql_[a-z_]+)\s*\(" skin plugin theme extend</code></pre>
+            <p>이 검색은 대표적인 몇 가지만 찾으므로 결과가 없다고 안전하다는 뜻은 아닙니다. 마지막 확인은 실제로 화면을 눌러 보는 것입니다.</p>
+            <ol start="5">
+                <li><strong>한 번에 하나씩 고치고 매번 확인합니다.</strong> 여러 곳을 동시에 바꾸면 무엇이 원인이었는지 알 수 없습니다.</li>
+            </ol>
+
+            <h2>4. 오류가 안 보여서 더 위험한 경우</h2>
+            <p>화면이 열린다고 해서 모두 정상은 아닙니다. 아래는 오류 메시지 없이 <strong>동작만 달라지는</strong> 유형이라 발견이 늦어집니다.</p>
+            <ul>
+                <li>문의·회원가입 메일이 나가지 않음</li>
+                <li>첨부파일 다운로드나 이미지 출력이 안 됨</li>
+                <li>검색 결과나 페이지 이동이 이전과 다르게 동작</li>
+                <li>비밀글, 권한 설정이 의도와 다르게 적용됨</li>
+                <li>예약 작업이나 자동 실행 기능이 멈춤</li>
+            </ul>
+            <p>그래서 복구 후에는 회원가입, 로그인, 글쓰기·수정·삭제, 댓글, 첨부파일, 검색, 관리자 주요 메뉴, 메일·문자 발송을 모두 눌러 확인해야 합니다. 쇼핑몰이라면 장바구니와 결제·취소도 함께 확인하세요. 같은 종류의 점검은 <a href="php-legacy-upgrade-guide.html" class="text-blue-600 hover:underline">오래된 PHP 홈페이지 업그레이드 방법</a>에도 정리되어 있습니다.</p>
+
+            <h2>5. 임시로 되돌려야 할 때</h2>
+            <ul>
+                <li><strong>PHP 버전</strong>: 호스팅 관리 화면에서 이전 버전으로 돌릴 수 있는지 확인합니다. 다만 지원이 끝난 버전은 보안 위험이 있으므로 임시 조치로만 쓰세요. (<a href="php-security-patch-upgrade.html" class="text-blue-600 hover:underline">PHP 보안 패치를 미루면 안 되는 이유</a>)</li>
+                <li><strong>파일·DB 복원</strong>: 백업이 있다면 파일과 DB를 <strong>같은 시점끼리</strong> 복원합니다. 한쪽만 되돌리면 데이터가 어긋날 수 있습니다.</li>
+                <li><strong>복원 후</strong>: 운영 주소가 아닌 테스트 환경에서 원인을 해결한 뒤 다시 진행합니다.</li>
+            </ul>
+
+            <h2>6. 업그레이드 전에 해 두면 좋은 것</h2>
+            <ul>
+                <li>파일과 DB를 모두 백업하고 복원이 되는지 확인</li>
+                <li>덮어쓰면 안 되는 파일(설정 파일, data 폴더, 개별 수정한 파일) 목록 작성</li>
+                <li>테스트 서버에서 새 PHP 버전과 새 그누보드 파일로 먼저 점검</li>
+                <li>사용 중인 스킨·플러그인이 새 버전을 지원하는지 확인</li>
+                <li>이용자가 적은 시간에 작업하고, 작업 직후 오류 로그를 며칠간 확인</li>
+            </ul>
+
+            <h2>7. 이럴 때는 맡기는 것이 빠릅니다</h2>
+            <ul>
+                <li>로그를 봐도 원인을 알 수 없거나, 고쳐도 다른 오류가 계속 나오는 경우</li>
+                <li>개별 수정이 많은 코어, 직접 개발한 기능, 결제·회원 데이터가 얽힌 경우</li>
+                <li>백업이 없거나 복원이 되지 않는 경우</li>
+                <li>오래된 그누보드4를 쓰는 경우 (<a href="gnuboard4-php-upgrade.html" class="text-blue-600 hover:underline">그누보드4 PHP 업그레이드</a>)</li>
+                <li>호스팅 이전까지 함께 필요한 경우 (<a href="hosting-migration.html" class="text-blue-600 hover:underline">호스팅 이전 서비스</a>)</li>
+            </ul>
+            <p>문의하실 때 <strong>오류 화면 캡처, 로그의 오류 문구, 올린 PHP 버전, 그누보드 버전, 바꾼 작업 내용</strong>을 함께 알려 주시면 진단이 훨씬 빨라집니다. 수정 후 정기적인 점검은 <a href="website-maintenance.html" class="text-blue-600 hover:underline">웹사이트 유지보수</a>로 이어서 맡기실 수 있습니다.</p>
+
+            <h2>자주 묻는 질문</h2>
+            <h3>그누보드 업그레이드 후 흰 화면만 나옵니다. 어떻게 하나요?</h3>
+            <p>PHP 치명적 오류일 가능성이 높습니다. 호스팅의 PHP 오류 로그에서 어떤 파일의 어떤 줄에서 오류가 났는지 확인하세요. 대부분 구버전 스킨·플러그인·개별 수정 코드가 새 PHP에서 제거된 함수를 호출하는 경우입니다.</p>
+            <h3>업그레이드하면 게시글과 회원 데이터가 사라지나요?</h3>
+            <p>DB와 data 폴더를 덮어쓰지 않으면 데이터는 유지됩니다. 다만 파일을 덮어쓰는 과정에서 설정 파일이나 data 폴더가 지워지는 실수가 생길 수 있으므로 작업 전에 파일과 DB를 모두 백업해야 합니다.</p>
+            <h3>오류를 바로 해결하기 어렵다면 임시로 되돌릴 수 있나요?</h3>
+            <p>업그레이드 직전 백업이 있다면 파일과 DB를 함께 복원하고, 호스팅에서 PHP 버전을 이전 버전으로 되돌릴 수 있습니다. 복원 후 테스트 환경에서 원인을 해결한 뒤 다시 진행하는 것이 안전합니다.</p>
+
+            <h2>마무리</h2>
+            <p>업그레이드 뒤의 오류는 대부분 <strong>오래된 코드가 새 환경과 맞지 않아서</strong> 생깁니다. 로그로 원인을 확인하고, 스킨·플러그인·개별 수정 코드를 하나씩 점검하면 해결되는 경우가 많습니다. 어디서부터 손대야 할지 모르겠다면 현재 오류와 서버 상태를 확인해 원인과 복구 방법을 안내해 드립니다.</p>
+
+            <div class="flex flex-wrap gap-2 mt-10 pt-6 border-t border-gray-100">
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#그누보드오류</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#그누보드업그레이드</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#PHP8오류</span>
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">#그누보드유지보수</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="py-16 px-6 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-xl font-bold mb-8">관련 글</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="gnuboard4-php-upgrade.html" class="hover:underline">구형 그누보드4 PHP 버전 업그레이드, 기존 홈페이지를 유지하면서 해결하는 방법</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">그누보드4 홈페이지의 호환성 문제와 업그레이드 절차를 정리했습니다.</p>
+                </article>
+                <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <span class="text-xs font-bold text-blue-600 mb-2 block">PHP 업그레이드</span>
+                    <h3 class="font-bold mb-2"><a href="hosting-php-upgrade-notice.html" class="hover:underline">서버 호스팅사에서 “PHP 버전 업그레이드 안내” 메일이 왔을 때 대처법</a></h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">메일 확인 포인트부터 백업, 테스트, 전환까지 단계별 대처법.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 bg-black text-white">
+        <div class="max-w-2xl mx-auto text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">그누보드 업그레이드 오류, 원인부터 진단해 드립니다.</h2>
+            <p class="text-gray-400 mb-8">오류 로그와 서버 상태를 확인하고 복구 방법을 안내해 드립니다.</p>
+            <a href="index.html#contact" class="inline-block bg-white text-black px-8 py-4 rounded-full font-semibold hover:bg-gray-200 transition">무료 진단 신청</a>
+        </div>
+    </section>
+
+    {% include footer.html %}
+
+</body>
+</html>
